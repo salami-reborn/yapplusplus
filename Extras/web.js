@@ -39,7 +39,8 @@
     'plugins/emojimarkdowncopy.js', 'plugins/quickmention.js',
     'plugins/custombackground.js', 'plugins/messagelogger.js',
     'plugins/draftsave.js', 'plugins/badges.js', 'plugins/developervariables.js',
-    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js'
+    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js',
+    'assetstore.js', 'signature.js'
   ];
   const FALLBACK_THEMES = [
     'themes/AnticBlue.css', 'themes/Stuff.css', 'themes/amoled.css',
@@ -136,7 +137,6 @@
 
   async function gettext(entry) {
     const key = entry.sha || entry.path;
-    // Cache hit — no network needed at all (bypasses rate limits completely for unchanged files)
     if (store.text[key] !== undefined) return store.text[key];
     const r = await fetchfile(entry);
     const text = await r.text();
@@ -233,7 +233,7 @@
       const sha = manifest[path] || '';
       const key = sha || path;
       const alreadyHas = store.text[key] !== undefined || store.assets[key] !== undefined;
-      if (alreadyHas && store.manifest[path] === sha) continue; // unchanged, skip entirely
+      if (alreadyHas && store.manifest[path] === sha) continue;
 
       try {
         if (path.endsWith('.js') || path.endsWith('.css')) {
