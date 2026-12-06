@@ -28,23 +28,23 @@ const aboutpanelid = 'yapplus-about-panel';
     #${panelid} a:hover, #${settingspanelid} a:hover, #${themespanelid} a:hover, #${custompanelid} a:hover { text-decoration: underline; }
     .yp-section { margin-bottom: 24px; }
     .yp-section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #b5bac1; margin: 0 0 10px; }
-    .yp-switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
-    .yp-switch input { opacity: 0; width: 0; height: 0; }
-    .yp-slider { position: absolute; inset: 0; background: #4e5058; border-radius: 22px; transition: background .15s; cursor: pointer; }
-    .yp-slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .15s; }
-    .yp-switch input:checked + .yp-slider { background: #e27ed3; }
-    .yp-switch input:checked + .yp-slider::before { transform: translateX(18px); }
+    .ypp-switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+    .ypp-switch input { opacity: 0; width: 0; height: 0; }
+    .ypp-slider { position: absolute; inset: 0; background: #4e5058; border-radius: 22px; transition: background .15s; cursor: pointer; }
+    .ypp-slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .15s; }
+    .ypp-switch input:checked + .ypp-slider { background: #e27ed3; }
+    .ypp-switch input:checked + .ypp-slider::before { transform: translateX(18px); }
     .yp-plugin-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2b2d31; }
     .yp-plugin-row:last-child { border-bottom: none; }
     .yp-plugin-name { font-weight: 600; color: #fff; }
     .yp-plugin-desc { font-size: 12px; color: #949ba4; margin-top: 2px; }
     .yp-row-actions { display: flex; align-items: center; gap: 12px; }
-    .yp-btn { background: #e27ed3; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
-    .yp-btn:disabled { background: #4e5058; cursor: default; }
-    .yp-btn-gray { background: #4e5058; }
-    .yp-btn-danger { background: #ff4b4b; }
+    .ypp-btn { background: #e27ed3; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .ypp-btn:disabled { background: #4e5058; cursor: default; }
+    .ypp-btn-gray { background: #4e5058; }
+    .ypp-btn-danger { background: #ff4b4b; }
     .yp-code { width: 100%; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; color: #dbdee1; padding: 8px 10px; font-size: 13px; font-family: monospace; outline: none; box-sizing: border-box; resize: vertical; line-height: 1.5; }
-    .yp-input { width: 100%; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; color: #dbdee1; padding: 8px 10px; font-size: 14px; outline: none; box-sizing: border-box; }
+    .ypp-input { width: 100%; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; color: #dbdee1; padding: 8px 10px; font-size: 14px; outline: none; box-sizing: border-box; }
     .yp-type-tag { display: inline-flex; align-items: center; gap: 5px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; padding: 4px 8px; font-size: 12px; color: #dbdee1; margin: 3px; }
     .yp-type-tag button { background: none; border: none; color: #949ba4; cursor: pointer; font-size: 14px; line-height: 1; padding: 0; display: flex; align-items: center; }
     .yp-type-tag button:hover { color: #ff4b4b; }
@@ -59,18 +59,6 @@ const aboutpanelid = 'yapplus-about-panel';
     .yp-theme-name { font-weight: 600; color: #fff; text-transform: capitalize; }
     .yp-theme-swatches { display: flex; gap: 6px; margin-left: 14px; flex-shrink: 0; }
     .yp-theme-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0; }
-    .yp-gear-btn { background: none; border: none; color: #949ba4; cursor: pointer; padding: 4px; display: flex; align-items: center; border-radius: 4px; transition: color .15s, background .15s; }
-    .yp-gear-btn:hover { color: #e27ed3; background: #2b2d31; }
-    .yp-gear-btn svg { width: 18px; height: 18px; display: block; }
-    .yp-modal-overlay { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
-    .yp-modal-card { background: #141519; border: 1px solid #2b2d31; border-radius: 12px; width: 480px; max-width: 90vw; max-height: 80vh; overflow-y: auto; box-shadow: 0 16px 48px rgba(0,0,0,.5); }
-    .yp-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #2b2d31; position: sticky; top: 0; background: #141519; z-index: 1; }
-    .yp-modal-title { font-size: 16px; font-weight: 700; color: #fff; margin: 0; }
-    .yp-modal-close { background: none; border: none; color: #949ba4; cursor: pointer; padding: 4px; display: flex; align-items: center; border-radius: 4px; }
-    .yp-modal-close:hover { color: #fff; background: #2b2d31; }
-    .yp-modal-close svg { width: 20px; height: 20px; display: block; }
-    .yp-modal-body { padding: 20px; }
-    .yp-modal-body .yp-section:last-child { margin-bottom: 0; }
   `;
   document.head.appendChild(style);
 
@@ -80,9 +68,7 @@ const aboutpanelid = 'yapplus-about-panel';
     theme: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-paintbrush preview-icon"><path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/></svg>`,
     search: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>`,
     palette: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg>`,
-    code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
-    gear: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>`,
-    close: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+    code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
   };
 
   function isdev() {
@@ -184,45 +170,6 @@ const aboutpanelid = 'yapplus-about-panel';
     customruns.delete(key);
     writecustom(readcustom().filter((entry) => entry.key !== key));
   }
-  const PLUGIN_SETTINGS = {
-    filenamedisguiser: { title: 'Filename Disguiser', render: renderFdSettings },
-    custombackground: { title: 'Custom Background', render: renderBgSettings },
-    customfont: { title: 'Custom Font', render: renderFontSettings },
-    yaplay: { title: 'Yaplay', render: renderYaplaySettings },
-    signature: { title: 'Signature', render: renderSignatureSettings },
-  };
-
-  function closePluginModal() {
-    const overlay = document.getElementById('yapplus-plugin-modal');
-    if (overlay) overlay.remove();
-  }
-
-  function openPluginSettings(plugin) {
-    const cfg = PLUGIN_SETTINGS[plugin.id];
-    if (!cfg) return;
-    closePluginModal();
-    const overlay = document.createElement('div');
-    overlay.id = 'yapplus-plugin-modal';
-    overlay.className = 'yp-modal-overlay';
-    const card = document.createElement('div');
-    card.className = 'yp-modal-card';
-    card.innerHTML = `
-      <div class="yp-modal-header">
-        <h3 class="yp-modal-title">${plugin.name} Settings</h3>
-        <button class="yp-modal-close" title="Close">${SVGS.close}</button>
-      </div>
-      <div class="yp-modal-body"></div>
-    `;
-    overlay.appendChild(card);
-    const body = card.querySelector('.yp-modal-body');
-    card.querySelector('.yp-modal-close').addEventListener('click', closePluginModal);
-    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) closePluginModal(); });
-    const escHandler = (e) => { if (e.key === 'Escape') { closePluginModal(); document.removeEventListener('keydown', escHandler); } };
-    document.addEventListener('keydown', escHandler);
-    document.body.appendChild(overlay);
-    cfg.render(body);
-  }
-
   function buildpluginspanel() {
     const p = document.createElement('div');
     p.id = panelid;
@@ -241,29 +188,18 @@ const aboutpanelid = 'yapplus-about-panel';
         row.className = 'yp-plugin-row';
         const info = document.createElement('div');
         info.innerHTML = `<div class="yp-plugin-name">${plugin.name}</div><div class="yp-plugin-desc">${plugin.description || ''}</div>`;
-        const actions = document.createElement('div');
-        actions.className = 'yp-row-actions';
-        if (PLUGIN_SETTINGS[plugin.id]) {
-          const gear = document.createElement('button');
-          gear.className = 'yp-gear-btn';
-          gear.innerHTML = SVGS.gear;
-          gear.title = 'Plugin settings';
-          gear.addEventListener('click', (e) => { e.stopPropagation(); openPluginSettings(plugin); });
-          actions.appendChild(gear);
-        }
         const label = document.createElement('label');
-        label.className = 'yp-switch';
+        label.className = 'ypp-switch';
         const input = document.createElement('input');
         input.type = 'checkbox';
         input.checked = window.PluginHost.isEnabled(plugin);
         const slider = document.createElement('span');
-        slider.className = 'yp-slider';
+        slider.className = 'ypp-slider';
         label.appendChild(input);
         label.appendChild(slider);
         input.addEventListener('change', () => { window.PluginHost.setEnabled(plugin, input.checked); });
-        actions.appendChild(label);
         row.appendChild(info);
-        row.appendChild(actions);
+        row.appendChild(label);
         list.appendChild(row);
       });
     }
@@ -281,7 +217,7 @@ const aboutpanelid = 'yapplus-about-panel';
         <div>
           <h1><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon preview-icon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg> Yap++</h1>
           <h2>The <b>Cutest</b> Client mod for yapper</h2>
-          <h3 style="color: #ff6b6b;"> <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-certificate preview-icon"><path d="M12 10H6"/><path d="m20.69 15.479 1.29 4.88a.5.5 0 01-.698.591l-1.843-.849a1 1 0 00-.879.001l-1.846.85a.5.5 0 01-.692-.593l1.29-4.88"/><path d="M22 6.675V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h8"/><path d="M6 14h4"/><circle cx="19" cy="13" r="3"/></svg> Version: U006.5!</h3>
+          <h3 style="color: #ff6b6b;"> <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-certificate preview-icon"><path d="M12 10H6"/><path d="m20.69 15.479 1.29 4.88a.5.5 0 01-.698.591l-1.843-.849a1 1 0 00-.879.001l-1.846.85a.5.5 0 01-.692-.593l1.29-4.88"/><path d="M22 6.675V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h8"/><path d="M6 14h4"/><circle cx="19" cy="13" r="3"/></svg> Version: U006!</h3>
           <a href="https://github.com/salami-reborn/yapplusplus"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-code preview-icon"><path d="m13 13.5 2-2.5-2-2.5"/><path d="m21 21-4.3-4.3"/><path d="M9 8.5 7 11l2 2.5"/><circle cx="11" cy="11" r="8"/></svg> View the source code here!</a>
         </div>
       </div>
@@ -317,23 +253,18 @@ const aboutpanelid = 'yapplus-about-panel';
           <div class="yp-plugin-name">Developer mode</div>
           <div class="yp-plugin-desc">Shows the customplugin box and the Custom Plugins tab.</div>
         </div>
-        <label class="yp-switch">
+        <label class="ypp-switch">
           <input type="checkbox" id="yp-dev-switch">
-          <span class="yp-slider"></span>
+          <span class="ypp-slider"></span>
         </label>
       </div>
       <div id="yp-dev-box" style="display:none;margin-top:14px;">
         <p style="font-size:12px;color:#949ba4;margin:0 0 6px;">customplugin</p>
         <textarea id="yp-dev-code" class="yp-code" rows="12" spellcheck="false" placeholder="window.PluginHost.register({ id: '676767', name: 'testing', description: 'hi this is my very cool plugin (credits: @skibidilarp)', start() {}, stop() {} });"></textarea>
         <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
-          <button id="yp-dev-add" class="yp-btn">Add plugin</button>
-          <button id="yp-dev-reload" class="yp-btn yp-btn-gray">Reload</button>
+          <button id="yp-dev-add" class="ypp-btn">Add plugin</button>
+          <button id="yp-dev-reload" class="ypp-btn ypp-btn-gray">Reload</button>
           <span id="yp-dev-status" style="font-size:13px;color:#949ba4;"></span>
-        </div>
-        <div id="yp-dev-troubleshoot" style="margin-top:12px;padding-top:12px;border-top:1px solid #3f4147;display:none;">
-          <p style="font-size:12px;color:#e27ed3;margin:0 0 8px;">troubleshoot</p>
-          <button id="yp-reset-yappp" class="yp-btn yp-btn-danger" style="width:100%;padding:10px;font-size:13px;">Reset Yap++</button>
-          <p id="yp-reset-warning" style="font-size:11px;color:#787a7c;margin-top:6px;text-align:center;display:block;">This will delete every customization you have done on yap++! Including customplugins, customthemes, custombackgrounds, etc. Only use this when troubleshooting an irreversible issue. THIS WILL ALSO UNDO EVERY ONE OF YOUR UPDATES AND GET YOUR VERSION BACK ON THE RELEASE VERSION YOU MANUALLY INSTALLED!!!</p>
         </div>
       </div>
     `;
@@ -363,66 +294,11 @@ const aboutpanelid = 'yapplus-about-panel';
       } else {
         setstatus('Custom plugins load after you reloads', '#949ba4');
       }
-      const troubleshootSection = section.querySelector('#yp-dev-troubleshoot');
-      if (troubleshootSection) {
-        troubleshootSection.style.display = devswitch.checked ? 'block' : 'none';
-      }
     });
-    const resetBtn = section.querySelector('#yp-reset-yappp');
-    const warningText = section.querySelector('#yp-reset-warning');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        const confirmed = confirm([
-          'this will delete every customization you have done on yap++!!!!',
-          'including customplugins, customthemes, custombackgrounds basically everything D:',
-          '',
-          'Only use this when troubleshooting an irreversible issue, like broken update system or if handsome humble salami told you to',
-          '',
-          'THIS WILL ALSO UNDO EVERY ONE OF YOUR UPDATES AND GET YOUR VERSION BACK ON THE RELEASE VERSION YOU MANUALLY INSTALLED!!!'
-        ].join('\n'));
-
-        if (!confirmed) return;
-
-        try {
-          localStorage.clear();
-          sessionStorage.clear();
-          const idbCleanup = (async () => {
-            try {
-              if (window.assetstore && window.assetstore.listAssets) {
-                const assets = await window.assetstore.listAssets();
-                const removePromises = assets.map(filename => window.assetstore.deleteAsset(filename).catch(() => {}));
-                await Promise.all(removePromises);
-              }
-              if (window.custombackground) {
-                try {
-                  window.custombackground.setUrl('');
-                } catch (e) {}
-              }
-            } catch (e) {
-              console.warn(`indexdb tsundere allert!! DD: (this is bad if you couldn't tell`, e);
-            }
-          })();
-          setTimeout(() => {
-            resetBtn.textContent = 'Completed';
-            resetBtn.style.background = '#4CAF50';
-            warningText.textContent = `Yap++ reset't!! just close and open it up again and you will have your fresh normal yap++:D`;
-            warningText.style.color = '#4CAF50';
-            setstatus('Done!! :DD', '#4CAF50');
-          }, 100);
-
-        } catch (e) {
-          resetBtn.textContent = 'Reset FAILLEDD, wait no like actually how did you get this error im so confused';
-          resetBtn.style.background = '#ff4b4b';
-          warningText.textContent = 'well this was the error:' + (e.message || e);
-          warningText.style.color = '#ff4b4b';
-          setstatus('make a ticket so i can know about it and fix it :sob:', '#ff4b4b');
-        }
-      });
-    }
     addbtn.addEventListener('click', () => {
       const code = codeinput.value;
       if (!code.trim()) {
-        setstatus('YO.. YOU, YOU HAVE LITTERALY NOTHING IN THE TEXTBOX... WHAT ARE WE DOING BRO :sob:;', '#ff4b4b');
+        setstatus('Paste your plugin first;', '#ff4b4b');
         return;
       }
       const entry = { key: 'cp' + Date.now().toString(36), code: code };
@@ -451,302 +327,6 @@ const aboutpanelid = 'yapplus-about-panel';
 
     return section;
   }
-  const alltypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime', 'application/pdf', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'text/plain'];
-
-  function renderFdSettings(body) {
-    const sec = document.createElement('div');
-    sec.className = 'yp-section';
-    sec.innerHTML = `
-      <p style="font-size:12px;color:#949ba4;margin:0 0 10px;">Choose which file extensions get randomized on upload.</p>
-      <div class="yp-tags-wrap" id="ypp-fd-tags"></div>
-      <div style="display:flex;gap:8px;margin-bottom:6px;">
-        <input id="ypp-fd-custom" type="text" placeholder="example: image/bmp" autocomplete="off" style="flex:1;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:6px 10px;font-size:13px;outline:none;">
-        <button id="ypp-fd-add" style="background:#e27ed3;border:none;border-radius:6px;color:#fff;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Add type</button>
-      </div>
-    `;
-    body.appendChild(sec);
-    const tagswrap = sec.querySelector('#ypp-fd-tags');
-    const custominput = sec.querySelector('#ypp-fd-custom');
-    const addbtn = sec.querySelector('#ypp-fd-add');
-    function gettypes() { return window.filenamedisguiser ? window.filenamedisguiser.getEnabledTypes() : []; }
-    function savetypes(arr) { if (window.filenamedisguiser) window.filenamedisguiser.setEnabledTypes(arr); }
-    function rendertags() {
-      tagswrap.innerHTML = '';
-      const enabled = gettypes();
-      const allknown = alltypes.concat(enabled.filter(t => !alltypes.includes(t)));
-      allknown.forEach(type => {
-        const on = enabled.includes(type);
-        const tag = document.createElement('span');
-        tag.className = 'yp-type-tag';
-        tag.style.borderColor = on ? '#e27ed3' : '#3f4147';
-        tag.style.color = on ? '#e27ed3' : '#949ba4';
-        tag.style.cursor = 'pointer';
-        tag.textContent = type;
-        tag.addEventListener('click', () => {
-          const cur = gettypes();
-          savetypes(cur.includes(type) ? cur.filter(t => t !== type) : cur.concat([type]));
-          rendertags();
-        });
-        tagswrap.appendChild(tag);
-      });
-    }
-    rendertags();
-    addbtn.addEventListener('click', () => {
-      const v = custominput.value.trim().toLowerCase();
-      if (!v || !v.includes('/')) return;
-      const cur = gettypes();
-      if (!cur.includes(v)) savetypes(cur.concat([v]));
-      custominput.value = '';
-      rendertags();
-    });
-  }
-
-  function renderBgSettings(body) {
-    const sec = document.createElement('div');
-    sec.className = 'yp-section';
-    sec.innerHTML = `
-      <p style="font-size:12px;color:#949ba4;margin:0 0 8px;">You can finally just upload an image now! :D</p>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <input id="ypp-bg-url" type="text" placeholder="https://example.com/image.png" autocomplete="off" class="yp-input" style="flex:1;">
-        <button id="ypp-bg-upload" class="yp-btn" style="padding:6px 12px;font-size:12px;white-space:nowrap;">Upload Image</button>
-        <input id="ypp-bg-file" type="file" accept="image/*" style="display:none;">
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-        <span style="font-size:12px;color:#949ba4;">Opacity</span>
-        <input id="ypp-bg-opacity" type="range" min="0" max="100" step="1" style="flex:1;">
-        <span id="ypp-bg-opacity-val" style="font-size:12px;color:#e27ed3;width:42px;text-align:right;">50%</span>
-      </div>
-      <p style="font-size:12px;color:#949ba4;margin:12px 0 6px;"><b>Current</b> Server Background (this background will <b>ONLY</b> be used in the server <b>you are currently in</b>)</p>
-      <div style="display:flex;gap:8px;margin-bottom:16px;">
-        <input id="ypp-bg-server-url" type="text" placeholder="direct image link but for this server's background" autocomplete="off" class="yp-input" style="flex:1;">
-        <button id="ypp-bg-server-upload" class="yp-btn" style="padding:6px 12px;font-size:12px;white-space:nowrap;">Upload Image</button>
-        <input id="ypp-bg-server-file" type="file" accept="image/*" style="display:none;">
-        <button id="ypp-bg-server-save" class="yp-btn" style="padding:6px 12px;font-size:12px;">Done</button>
-        <button id="ypp-bg-server-clear" class="yp-btn yp-btn-gray" style="padding:6px 12px;font-size:12px;">Clear</button>
-      </div>
-      <p style="font-size:12px;color:#949ba4;margin:0 0 6px;">Custom CSS theme</p>
-      <textarea id="ypp-bg-themecss" rows="8" placeholder="some CSS you either found or made :D" style="width:100%;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:8px 10px;font-size:13px;font-family:monospace;outline:none;box-sizing:border-box;resize:vertical;line-height:1.5;"></textarea>
-    `;
-    body.appendChild(sec);
-    const urlinput = sec.querySelector('#ypp-bg-url'); // i had a fucking seizure.
-    const opinput = sec.querySelector('#ypp-bg-opacity'); // help pls
-    const opval = sec.querySelector('#ypp-bg-opacity-val');
-    const cssinput = sec.querySelector('#ypp-bg-themecss');
-    const srvinput = sec.querySelector('#ypp-bg-server-url');
-    const srvsave = sec.querySelector('#ypp-bg-server-save');
-    const srvclear = sec.querySelector('#ypp-bg-server-clear');
-    const upbtn = sec.querySelector('#ypp-bg-upload');
-    const upfile = sec.querySelector('#ypp-bg-file');
-    const srvupbtn = sec.querySelector('#ypp-bg-server-upload');
-    const srvupfile = sec.querySelector('#ypp-bg-server-file');
-    function readFileAsBase64(file, cb) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result;
-        const base64 = result.split(',')[1];
-        cb(base64);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function genFilename(file) {
-      const ext = file.name.split('.').pop().toLowerCase() || 'png';
-      const ts = Date.now().toString(36);
-      const rand = Math.random().toString(36).slice(2, 8);
-      return `${ts}-${rand}.${ext}`;
-    }
-    upbtn.addEventListener('click', () => upfile.click());
-    upfile.addEventListener('change', async () => {
-      const f = upfile.files?.[0];
-      if (!f) return;
-      if (f.size > 5 * 1024 * 1024) {
-        alert('I have good news and bad news, the bad news is that size DOES indeed matter.. but the good news is that it was too large. (max 5 megabytes)');
-        upfile.value = '';
-        return;
-      }
-      upbtn.textContent = 'Uploading…';
-      upbtn.disabled = true;
-      readFileAsBase64(f, async (base64) => {
-        const filename = genFilename(f);
-        if (!window.assetstore) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const dataUrl = reader.result;
-            urlinput.value = dataUrl;
-            if (window.custombackground) window.custombackground.setUrl(dataUrl);
-          };
-          reader.readAsDataURL(f);
-          upbtn.textContent = 'Upload Image';
-          upbtn.disabled = false;
-          upfile.value = '';
-          return;
-        }
-        const result = await window.assetstore.saveAsset(filename, base64);
-        if (result?.success) {
-          urlinput.value = result.filename;
-          if (window.custombackground) window.custombackground.setUrl(result.filename);
-        } else {
-          alert('Upload failed: ' + (result?.error || 'unknown'));
-        }
-        upbtn.textContent = 'Upload Image';
-        upbtn.disabled = false;
-      });
-      upfile.value = '';
-    });
-
-    srvupbtn.addEventListener('click', () => srvupfile.click());
-    srvupfile.addEventListener('change', async () => {
-      const f = srvupfile.files?.[0];
-      if (!f) return;
-      if (f.size > 5 * 1024 * 1024) {
-        alert('Image too large (max 5MB).');
-        srvupfile.value = '';
-        return;
-      }
-      srvupbtn.textContent = 'Uploading…';
-      srvupbtn.disabled = true;
-      readFileAsBase64(f, async (base64) => {
-        const filename = genFilename(f);
-        if (!window.assetstore) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const dataUrl = reader.result;
-            srvinput.value = dataUrl;
-            if (window.custombackground && window.custombackground.setServerUrl) {
-              window.custombackground.setServerUrl(null, dataUrl);
-            }
-          };
-          reader.readAsDataURL(f);
-          srvupbtn.textContent = 'Upload Image';
-          srvupbtn.disabled = false;
-          srvupfile.value = '';
-          return;
-        }
-        const result = await window.assetstore.saveAsset(filename, base64);
-        if (result?.success) {
-          srvinput.value = result.filename;
-          if (window.custombackground && window.custombackground.setServerUrl) {
-            window.custombackground.setServerUrl(null, result.filename);
-          }
-        } else {
-          alert('Upload failed: ' + (result?.error || 'unknown'));
-        }
-        srvupbtn.textContent = 'Upload Image';
-        srvupbtn.disabled = false;
-      });
-      srvupfile.value = '';
-    });
-
-    if (window.custombackground) {
-      urlinput.value = window.custombackground.getUrl();
-      opinput.value = String(Math.round(window.custombackground.getOpacity() * 100));
-      opval.textContent = opinput.value + '%';
-      cssinput.value = window.custombackground.getThemeCss();
-      if (srvinput && window.custombackground.getServerUrl) {
-        srvinput.value = window.custombackground.getServerUrl() || '';
-      }
-      urlinput.addEventListener('input', () => window.custombackground.setUrl(urlinput.value));
-      opinput.addEventListener('input', () => {
-        window.custombackground.setOpacity(parseInt(opinput.value, 10) / 100);
-        opval.textContent = opinput.value + '%';
-      });
-      cssinput.addEventListener('input', () => window.custombackground.setThemeCss(cssinput.value));
-      if (srvsave && srvinput && window.custombackground.setServerUrl) {
-        srvsave.addEventListener('click', () => window.custombackground.setServerUrl(null, srvinput.value));
-      }
-      if (srvclear && srvinput && window.custombackground.setServerUrl) {
-        srvclear.addEventListener('click', () => {
-          srvinput.value = '';
-          window.custombackground.setServerUrl(null, '');
-        });
-      }
-    }
-  }
-
-  function renderFontSettings(body) {
-    const sec = document.createElement('div');
-    sec.className = 'yp-section';
-    sec.innerHTML = `
-      <p style="font-size:12px;color:#949ba4;margin:0 0 8px;">Set a custom font family (e.g. Comic Sans MS, JetBrains Mono, Inter).</p>
-      <div style="display:flex;gap:8px;">
-        <input id="ypp-custom-font-input" type="text" placeholder="Font name (e.g. Comic Sans MS, monospace)..." autocomplete="off" class="yp-input" style="flex:1;">
-        <button id="ypp-custom-font-save" class="yp-btn" style="padding:6px 12px;font-size:12px;">Apply</button>
-        <button id="ypp-custom-font-reset" class="yp-btn yp-btn-gray" style="padding:6px 12px;font-size:12px;">Reset</button>
-      </div>
-    `;
-    body.appendChild(sec);
-    const fontInput = sec.querySelector('#ypp-custom-font-input');
-    const fontSave = sec.querySelector('#ypp-custom-font-save');
-    const fontReset = sec.querySelector('#ypp-custom-font-reset');
-    if (window.customfont) {
-      const curFont = window.customfont.getFont();
-      fontInput.value = (curFont === 'inherit') ? '' : curFont;
-      fontSave.addEventListener('click', () => window.customfont.setFont(fontInput.value || 'inherit'));
-      fontReset.addEventListener('click', () => {
-        fontInput.value = '';
-        window.customfont.setFont('inherit');
-      });
-    }
-  }
-
-  function renderYaplaySettings(body) {
-    const sec = document.createElement('div');
-    sec.className = 'yp-section';
-    sec.innerHTML = `
-      <p style="font-size:12px;color:#949ba4;">Enable Yaplay in the plugins menu to share call activity with the local overlay and allow its call controls.</p>
-      <p id="ypp-yaplay-status" role="status" style="font-size:13px;color:#e27ed3;"></p>
-      <label for="ypp-yaplay-port">Local port</label>
-      <div style="display:flex;gap:8px;margin:8px 0 12px;">
-        <input id="ypp-yaplay-port" type="number" min="1" max="65535" step="1" class="yp-input">
-        <button id="ypp-yaplay-apply" class="yp-btn">Apply</button>
-      </div>
-      <label><input id="ypp-yaplay-notifications" type="checkbox"> Forward notifications to Yaplay</label>
-      <p style="font-size:12px;color:#949ba4;">Notification titles and bodies are shared only when this option is enabled. Yaplay must be running on the same computer.</p>
-    `;
-    body.appendChild(sec);
-    const yaplaystatus = sec.querySelector('#ypp-yaplay-status');
-    const yaplayport = sec.querySelector('#ypp-yaplay-port');
-    const yaplaynotifications = sec.querySelector('#ypp-yaplay-notifications');
-    yaplaystatus.textContent = window.yaplay?.status || 'Yaplay is unavailable.';
-    yaplayport.value = String(window.yaplay?.getPort() || 8080);
-    yaplaynotifications.checked = window.yaplay?.getNotifications() || false;
-    sec.querySelector('#ypp-yaplay-apply').addEventListener('click', () => {
-      try {
-        window.yaplay.setPort(Number(yaplayport.value));
-        yaplaystatus.textContent = window.yaplay.status;
-      } catch (error) { yaplaystatus.textContent = error.message; }
-    });
-    yaplaynotifications.addEventListener('change', () => window.yaplay?.setNotifications(yaplaynotifications.checked));
-  }
-
-  function renderSignatureSettings(body) {
-    const sec = document.createElement('div');
-    sec.className = 'yp-section';
-    sec.innerHTML = `
-      <p style="font-size:12px;color:#949ba4;margin:0 0 8px;">Your beautifull signature!! Use <code style="background:#2b2d31;padding:2px 4px;border-radius:3px;">\\n</code> for newlines.</p>
-      <textarea id="ypp-sig-text" rows="4" placeholder="Type it in here! You can even use extremely cool markdown features :D (big headers might be a bad idea since some channels dont let you use them..)" style="width:100%;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:8px 10px;font-size:13px;font-family:monospace;outline:none;box-sizing:border-box;resize:vertical;line-height:1.5;"></textarea>
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <button id="ypp-sig-save" class="yp-btn" style="padding:6px 12px;font-size:12px;">Save</button>
-        <button id="ypp-sig-clear" class="yp-btn yp-btn-gray" style="padding:6px 12px;font-size:12px;">Clear</button>
-      </div>
-    `;
-    body.appendChild(sec);
-    const textArea = sec.querySelector('#ypp-sig-text');
-    const saveBtn = sec.querySelector('#ypp-sig-save');
-    const clearBtn = sec.querySelector('#ypp-sig-clear');
-    const storageKey = 'yapplus.signature.text';
-    textArea.value = localStorage.getItem(storageKey) || '';
-    saveBtn.addEventListener('click', () => {
-      localStorage.setItem(storageKey, textArea.value);
-      saveBtn.textContent = 'Saved!';
-      setTimeout(() => { saveBtn.textContent = 'Save'; }, 1200);
-    });
-    clearBtn.addEventListener('click', () => {
-      localStorage.removeItem(storageKey);
-      textArea.value = '';
-    });
-  }
-
   function buildsettingspanel() {
     const p = document.createElement('div');
     p.id = settingspanelid;
@@ -804,99 +384,180 @@ const aboutpanelid = 'yapplus-about-panel';
       }
     });
 
-    const yapmodsection = document.createElement('div');
-    yapmodsection.className = 'yp-section';
-    yapmodsection.innerHTML = `
-      <h3>Yapmod Client</h3>
-      <p style="font-size:12px;color:#949ba4;margin:0 0 10px;">Turn on Yapmod Client to fetch and run the latest GitHub release. Its code can access your Yapin page and account.</p>
-      <div class="yp-plugin-row">
-        <div>
-          <div class="yp-plugin-name">Enable Yapmod Client</div>
-          <div class="yp-plugin-desc">Turn Yapmod on or off.</div>
-        </div>
-        <label class="yp-switch">
-          <input type="checkbox" id="yp-yapmod-switch">
-          <span class="yp-slider"></span>
-        </label>
-      </div>
-      <p id="yp-yapmod-status" style="font-size:12px;color:#949ba4;margin:8px 0 0;"></p>
+    const aesection = document.createElement('div');
+    aesection.className = 'yp-section';
+    aesection.innerHTML = `
+      <h3>Auto Edit</h3>
+      <p style="font-size:12px;color:#949ba4;margin:0 0 8px;">Type the command and it get's autoreplaced!!!</p>
+      <input id="yapplus-ae-cmd" type="text" placeholder="/command" autocomplete="off" class="ypp-input" style="margin-bottom:8px;">
+      <input id="yapplus-ae-text" type="text" placeholder="text" autocomplete="off" class="ypp-input">
     `;
-    p.appendChild(yapmodsection);
-    const yapmodstatus = yapmodsection.querySelector('#yp-yapmod-status');
-    const yapmodswitch = yapmodsection.querySelector('#yp-yapmod-switch');
-    const yapmodbundlekey = 'yapplus.yapmod.bundle';
-    const yapmodnamekey = 'yapplus.yapmod.filename';
-    let yapmodloading = false;
-    function findyapmodplugin() {
-      return window.PluginHost.all().find((plugin) => plugin.id === 'yapmod-client');
+    p.appendChild(aesection);
+    const aecmd = aesection.querySelector('#yapplus-ae-cmd');
+    const aetext = aesection.querySelector('#yapplus-ae-text');
+    try { aecmd.value = localStorage.getItem('yapplus.autoedit.cmd') || ''; aetext.value = localStorage.getItem('yapplus.autoedit.text') || ''; } catch (e) {}
+    aecmd.addEventListener('input', () => { try { localStorage.setItem('yapplus.autoedit.cmd', aecmd.value); } catch (e) {} });
+    aetext.addEventListener('input', () => { try { localStorage.setItem('yapplus.autoedit.text', aetext.value); } catch (e) {} });
+
+    const alltypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime', 'application/pdf', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'text/plain'];
+    const fdsection = document.createElement('div');
+    fdsection.className = 'yp-section';
+    fdsection.innerHTML = `
+      <h3>Filename Disguiser</h3>
+      <p style="font-size:12px;color:#949ba4;margin:0 0 10px;">Choose which file extensions get randomized on upload.</p>
+      <div class="yp-tags-wrap" id="ypp-fd-tags"></div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <input id="ypp-fd-custom" type="text" placeholder="example: image/bmp" autocomplete="off" style="flex:1;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:6px 10px;font-size:13px;outline:none;">
+        <button id="ypp-fd-add" style="background:#e27ed3;border:none;border-radius:6px;color:#fff;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Add type</button>
+      </div>
+    `;
+    p.appendChild(fdsection);
+    const tagswrap = fdsection.querySelector('#ypp-fd-tags');
+    const custominput = fdsection.querySelector('#ypp-fd-custom');
+    const addbtn = fdsection.querySelector('#ypp-fd-add');
+    function gettypes() { return window.filenamedisguiser ? window.filenamedisguiser.getEnabledTypes() : []; }
+    function savetypes(arr) { if (window.filenamedisguiser) window.filenamedisguiser.setEnabledTypes(arr); }
+    function rendertags() {
+      tagswrap.innerHTML = '';
+      const enabled = gettypes();
+      const allknown = alltypes.concat(enabled.filter(t => !alltypes.includes(t)));
+      allknown.forEach(type => {
+        const on = enabled.includes(type);
+        const tag = document.createElement('span');
+        tag.className = 'yp-type-tag';
+        tag.style.borderColor = on ? '#e27ed3' : '#3f4147';
+        tag.style.color = on ? '#e27ed3' : '#949ba4';
+        tag.style.cursor = 'pointer';
+        tag.textContent = type;
+        tag.addEventListener('click', () => {
+          const cur = gettypes();
+          savetypes(cur.includes(type) ? cur.filter(t => t !== type) : cur.concat([type]));
+          rendertags();
+        });
+        tagswrap.appendChild(tag);
+      });
     }
-    function syncyapmodswitch() {
-      const plugin = findyapmodplugin();
-      yapmodswitch.checked = !!plugin && window.PluginHost.isEnabled(plugin);
-      yapmodswitch.disabled = !plugin || yapmodloading;
-    }
-    syncyapmodswitch();
-    window.PluginHost.onChange(syncyapmodswitch);
-    function renderyapmodstatus(message, color) {
-      const filename = localStorage.getItem(yapmodnamekey);
-      let saved = null;
-      let savedcolor = null;
-      try {
-        saved = localStorage.getItem('yapplus.yapmod.status');
-        savedcolor = localStorage.getItem('yapplus.yapmod.statuscolor');
-      } catch (e) {}
-      const plugin = findyapmodplugin();
-      const enabled = !!plugin && window.PluginHost.isEnabled(plugin);
-      yapmodstatus.textContent = message || (enabled && saved) || (filename ? 'Last fetched: ' + filename : 'Turn on to fetch the latest release.');
-      yapmodstatus.style.color = color || (enabled && savedcolor ? savedcolor : '#949ba4');
-    }
-    renderyapmodstatus();
-    window.addEventListener('yapplus-yapmod-status', (event) => {
-      const detail = event && event.detail;
-      if (!detail) return;
-      renderyapmodstatus(detail.message, detail.color);
+    rendertags();
+    addbtn.addEventListener('click', () => {
+      const v = custominput.value.trim().toLowerCase();
+      if (!v || !v.includes('/')) return;
+      const cur = gettypes();
+      if (!cur.includes(v)) savetypes(cur.concat([v]));
+      custominput.value = '';
+      rendertags();
     });
-    yapmodswitch.addEventListener('change', async () => {
-      const plugin = findyapmodplugin();
-      if (!plugin) {
-        syncyapmodswitch();
-        return;
+
+    const cbsection = document.createElement('div');
+    cbsection.className = 'yp-section';
+    cbsection.innerHTML = `
+      <h3>Custom Background</h3>
+      <p style="font-size:12px;color:#949ba4;margin:0 0 8px;">Paste a direct image link and pick opacity.</p>
+      <input id="ypp-bg-url" type="text" placeholder="https://example.com/image.png" autocomplete="off" class="ypp-input" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <span style="font-size:12px;color:#949ba4;">Opacity</span>
+        <input id="ypp-bg-opacity" type="range" min="0" max="100" step="1" style="flex:1;">
+        <span id="ypp-bg-opacity-val" style="font-size:12px;color:#e27ed3;width:42px;text-align:right;">50%</span>
+      </div>
+      <p style="font-size:12px;color:#949ba4;margin:12px 0 6px;">Current Server Background (this background will <b>ONLY</b> be used in the server <b>you are currently in</b></p>
+      <p style="font-size:8px;color:#949ba4;margin:12px 0 6px;">guys please stop forgetting to enable the plugin before making a bug report</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <input id="ypp-bg-server-url" type="text" placeholder="direct image link but for this server's background" autocomplete="off" class="ypp-input" style="flex:1;">
+        <button id="ypp-bg-server-save" class="ypp-btn" style="padding:6px 12px;font-size:12px;">Done</button>
+        <button id="ypp-bg-server-clear" class="ypp-btn ypp-btn-gray" style="padding:6px 12px;font-size:12px;">Clear</button>
+      </div>
+      <p style="font-size:12px;color:#949ba4;margin:0 0 6px;">Custom CSS theme</p>
+      <textarea id="ypp-bg-themecss" rows="8" placeholder=".msg-author { color: hotpink !important; }" style="width:100%;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:8px 10px;font-size:13px;font-family:monospace;outline:none;box-sizing:border-box;resize:vertical;line-height:1.5;"></textarea>
+    `;
+    p.appendChild(cbsection);
+    const urlinput = cbsection.querySelector('#ypp-bg-url');
+    const opinput = cbsection.querySelector('#ypp-bg-opacity');
+    const opval = cbsection.querySelector('#ypp-bg-opacity-val');
+    const cssinput = cbsection.querySelector('#ypp-bg-themecss');
+    const srvinput = cbsection.querySelector('#ypp-bg-server-url');
+    const srvsave = cbsection.querySelector('#ypp-bg-server-save');
+    const srvclear = cbsection.querySelector('#ypp-bg-server-clear');
+    if (window.custombackground) {
+      urlinput.value = window.custombackground.getUrl();
+      opinput.value = String(Math.round(window.custombackground.getOpacity() * 100));
+      opval.textContent = opinput.value + '%';
+      cssinput.value = window.custombackground.getThemeCss();
+      if (srvinput && window.custombackground.getServerUrl) {
+        srvinput.value = window.custombackground.getServerUrl() || '';
       }
-      if (!yapmodswitch.checked) {
-        window.PluginHost.setEnabled(plugin, false);
-        renderyapmodstatus('Yapmod Client disabled.');
-        return;
+      urlinput.addEventListener('input', () => window.custombackground.setUrl(urlinput.value));
+      opinput.addEventListener('input', () => {
+        window.custombackground.setOpacity(parseInt(opinput.value, 10) / 100);
+        opval.textContent = opinput.value + '%';
+      });
+      cssinput.addEventListener('input', () => window.custombackground.setThemeCss(cssinput.value));
+      if (srvsave && srvinput && window.custombackground.setServerUrl) {
+        srvsave.addEventListener('click', () => {
+          window.custombackground.setServerUrl(null, srvinput.value);
+        });
       }
-      if (!confirm(`Are you sure? Yapmod is known to have bugs when paired allong with yap++, They're actively getting fixed though :D`)) {
-        yapmodswitch.checked = false;
-        return;
+      if (srvclear && srvinput && window.custombackground.setServerUrl) {
+        srvclear.addEventListener('click', () => {
+          srvinput.value = '';
+          window.custombackground.setServerUrl(null, '');
+        });
       }
-      yapmodloading = true;
-      syncyapmodswitch();
-      renderyapmodstatus('Fetching the latest GitHub release...');
+    }
+
+    const fontsection = document.createElement('div');
+    fontsection.className = 'yp-section';
+    fontsection.innerHTML = `
+      <h3>Custom Font</h3>
+      <p style="font-size:12px;color:#949ba4;margin:0 0 8px;">Set a custom font family (e.g. Comic Sans MS, JetBrains Mono, Inter).</p>
+      <div style="display:flex;gap:8px;">
+        <input id="ypp-custom-font-input" type="text" placeholder="Font name (e.g. Comic Sans MS, monospace)..." autocomplete="off" class="ypp-input" style="flex:1;">
+        <button id="ypp-custom-font-save" class="ypp-btn" style="padding:6px 12px;font-size:12px;">Apply</button>
+        <button id="ypp-custom-font-reset" class="ypp-btn ypp-btn-gray" style="padding:6px 12px;font-size:12px;">Reset</button>
+      </div>
+    `;
+    p.appendChild(fontsection);
+    const fontInput = fontsection.querySelector('#ypp-custom-font-input');
+    const fontSave = fontsection.querySelector('#ypp-custom-font-save');
+    const fontReset = fontsection.querySelector('#ypp-custom-font-reset');
+    if (window.customfont) {
+      const curFont = window.customfont.getFont();
+      fontInput.value = (curFont === 'inherit') ? '' : curFont;
+      fontSave.addEventListener('click', () => {
+        window.customfont.setFont(fontInput.value || 'inherit');
+      });
+      fontReset.addEventListener('click', () => {
+        fontInput.value = '';
+        window.customfont.setFont('inherit');
+      });
+    }
+
+    const yaplaysection = document.createElement('div');
+    yaplaysection.className = 'yp-section';
+    yaplaysection.innerHTML = `
+      <h3>Yaplay</h3>
+      <p style="font-size:12px;color:#949ba4;">Enable Yaplay in the plugins menu to share call activity with the local overlay and allow its call controls.</p>
+      <p id="ypp-yaplay-status" role="status" style="font-size:13px;color:#e27ed3;"></p>
+      <label for="ypp-yaplay-port">Local port</label>
+      <div style="display:flex;gap:8px;margin:8px 0 12px;">
+        <input id="ypp-yaplay-port" type="number" min="1" max="65535" step="1" class="ypp-input">
+        <button id="ypp-yaplay-apply" class="ypp-btn">Apply</button>
+      </div>
+      <label><input id="ypp-yaplay-notifications" type="checkbox"> Forward notifications to Yaplay</label>
+      <p style="font-size:12px;color:#949ba4;">Notification titles and bodies are shared only when this option is enabled. Yaplay must be running on the same computer.</p>
+    `;
+    p.appendChild(yaplaysection);
+    const yaplaystatus = yaplaysection.querySelector('#ypp-yaplay-status');
+    const yaplayport = yaplaysection.querySelector('#ypp-yaplay-port');
+    const yaplaynotifications = yaplaysection.querySelector('#ypp-yaplay-notifications');
+    yaplaystatus.textContent = window.yaplay?.status || 'Yaplay is unavailable.';
+    yaplayport.value = String(window.yaplay?.getPort() || 8080);
+    yaplaynotifications.checked = window.yaplay?.getNotifications() || false;
+    yaplaysection.querySelector('#ypp-yaplay-apply').addEventListener('click', () => {
       try {
-        if (!window.electronAPI || typeof window.electronAPI.fetchYapmodRelease !== 'function') {
-          throw new Error('GitHub release fetching is unavailable.');
-        }
-        const release = await window.electronAPI.fetchYapmodRelease();
-        if (!release || typeof release.tag !== 'string' || typeof release.filename !== 'string') {
-          throw new Error('GitHub returned an invalid Yapmod Client release.');
-        }
-        if (typeof release.source !== 'string' || !release.source.trim() || new Blob([release.source]).size > 2 * 1024 * 1024) {
-          throw new Error('The Yapmod Client bundle is empty or larger than 2 MB.');
-        }
-        localStorage.setItem(yapmodbundlekey, release.source);
-        localStorage.setItem(yapmodnamekey, `${release.filename} (${release.tag})`);
-        window.PluginHost.setEnabled(plugin, true);
-        renderyapmodstatus(`Enabled ${release.tag}: ${release.filename}`);
-      } catch (error) {
-        yapmodswitch.checked = false;
-        renderyapmodstatus(error && error.message ? error.message : 'Could not fetch the latest release.', '#ff4b4b');
-      } finally {
-        yapmodloading = false;
-        syncyapmodswitch();
-      }
+        window.yaplay.setPort(Number(yaplayport.value));
+        yaplaystatus.textContent = window.yaplay.status;
+      } catch (error) { yaplaystatus.textContent = error.message; }
     });
+    yaplaynotifications.addEventListener('change', () => window.yaplay?.setNotifications(yaplaynotifications.checked));
 
     p.appendChild(builddevsection());
 
@@ -910,7 +571,7 @@ const aboutpanelid = 'yapplus-about-panel';
       <h1>Custom Plugins</h1>
       <h2>Plugins you added in developer mode</h2>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-        <button id="yp-custom-reload" class="yp-btn">Reload</button>
+        <button id="yp-custom-reload" class="ypp-btn">Reload</button>
         <span style="font-size: 13px; color: #949ba4;">Reload to fully remove deleted plugins.</span>
       </div>
       <hr><p></p>
@@ -928,7 +589,7 @@ const aboutpanelid = 'yapplus-about-panel';
       if (!entries.length) {
         const empty = document.createElement('div');
         empty.style.cssText = 'color:#949ba4; font-size:13px; text-align:center; padding:20px;';
-        empty.textContent = 'No custom plugins yet. Go to the yap++ settings and paste your customplugin to add one!';
+        empty.textContent = 'No custom plugins yet. Add one from Yap++ Settings, at the bottom.';
         list.appendChild(empty);
         return;
       }
@@ -952,12 +613,12 @@ const aboutpanelid = 'yapplus-about-panel';
 
         if (plugins.length) {
           const label = document.createElement('label');
-          label.className = 'yp-switch';
+          label.className = 'ypp-switch';
           const input = document.createElement('input');
           input.type = 'checkbox';
           input.checked = plugins.every((plugin) => window.PluginHost.isEnabled(plugin));
           const slider = document.createElement('span');
-          slider.className = 'yp-slider';
+          slider.className = 'ypp-slider';
           label.appendChild(input);
           label.appendChild(slider);
           input.addEventListener('change', () => {
@@ -967,7 +628,7 @@ const aboutpanelid = 'yapplus-about-panel';
         }
 
         const del = document.createElement('button');
-        del.className = 'yp-btn yp-btn-danger';
+        del.className = 'ypp-btn ypp-btn-danger';
         del.textContent = 'Delete';
         del.addEventListener('click', () => {
           deleteentry(entry.key);
@@ -995,7 +656,7 @@ const aboutpanelid = 'yapplus-about-panel';
       <hr><p></p>
       <div class="yp-search-wrap">
         ${SVGS.search}
-        <input type="text" id="yp-theme-search" class="yp-input" placeholder="Search themes...">
+        <input type="text" id="yp-theme-search" class="ypp-input" placeholder="Search themes...">
       </div>
       <div id="yp-theme-list" class="yp-section"></div>
     `;
@@ -1017,7 +678,7 @@ const aboutpanelid = 'yapplus-about-panel';
         if (window.electronAPI && window.electronAPI.getThemes) {
           availableThemes = await window.electronAPI.getThemes();
         } else {
-          availableThemes = { "placeholder.css": "/* put a CSS (theme) here */" };
+          availableThemes = { "placeholder.css": "/* Example CSS */" };
         }
       } catch(e) {}
       renderThemes();
@@ -1065,13 +726,13 @@ const aboutpanelid = 'yapplus-about-panel';
         }
 
         const label = document.createElement('label');
-        label.className = 'yp-switch';
+        label.className = 'ypp-switch';
         const input = document.createElement('input');
         input.type = 'checkbox';
         input.checked = isActive;
         
         const slider = document.createElement('span');
-        slider.className = 'yp-slider';
+        slider.className = 'ypp-slider';
         
         input.addEventListener('change', () => {
           if (input.checked) {
@@ -1122,16 +783,18 @@ const aboutpanelid = 'yapplus-about-panel';
   (async () => {
     try {
       if (!window.electronAPI || !window.electronAPI.getThemes) return;
-      const themes = await window.electronAPI.getThemes();
       const saved = localStorage.getItem('yapplus.activeTheme');
-      if (!saved || !themes[saved]) return;
+      if (!saved) return;
+      const css = await window.electronAPI.getTheme?.(saved).catch(() => undefined);
+      const theme = css === undefined ? (await window.electronAPI.getThemes())[saved] : css;
+      if (!theme) return;
       let el = document.getElementById('yapplus-active-theme');
       if (!el) {
         el = document.createElement('style');
         el.id = 'yapplus-active-theme';
         document.head.appendChild(el);
       }
-      el.textContent = themes[saved];
+      el.textContent = theme;
     } catch (e) {}
   })();
 

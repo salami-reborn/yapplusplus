@@ -47,6 +47,7 @@ const draftsaved = {
     };
 
     this.installListeners();
+    console.log('[DraftSaver] armed');
   },
 
   installListeners() {
@@ -123,6 +124,7 @@ const draftsaved = {
       composer.removeEventListener('input', this.saveDraft);
       delete composer.dataset.ypDraftHooked;
     }
+    console.log('[DraftSaver] disarmed');
   },
 };
 

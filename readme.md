@@ -29,6 +29,7 @@ I'm also looking for ways to make a team with Antic; but antic hates me..
 > Windows smartscreen will display: "Are you sure you want to run this app?", This is because yap++ is not signed with a 300 dollar certificate. I will plan on signing it with other certificate options to minimize this. If you are on windows 11 25H2 then you can toggle SMART-APP-CONTROL in settings to be able to run yap++ if SAC won't let you.
 
 ## Download Yap++ in [Releases](https://github.com/salami-reborn/yapplusplus/releases)
+
 ## Contributing
 
 Contributions are always welcome!
