@@ -7,6 +7,7 @@ const custombackground = {
     themeEl: null,
     observer: null,
     _memUrl: '',
+    _urlCache: new Map(),
     getUrl() {
       try {
         const u = localStorage.getItem('yapplus.bg.url');
@@ -23,6 +24,11 @@ const custombackground = {
     },
     setUrl(v) {
       this._memUrl = v;
+      this._urlCache.clear();
+      const oldFilename = localStorage.getItem('yapplus.bg.url');
+      if (oldFilename && oldFilename !== v && window.assetstore) {
+        window.assetstore.deleteAsset(oldFilename).catch(() => {});
+      }
       try {
         localStorage.setItem('yapplus.bg.url', v);
         sessionStorage.setItem('yapplus.bg.url', v);
@@ -73,6 +79,7 @@ const custombackground = {
           localStorage.removeItem('yapplus.bg.server.' + serverId);
         }
       } catch (e) {}
+      this._urlCache.clear();
       this.apply();
     },
     getActiveUrl() {
@@ -82,6 +89,30 @@ const custombackground = {
         if (sUrl && sUrl.trim()) return sUrl.trim();
       }
       return this.getUrl().trim();
+    },
+    async _resolveUrl(rawUrl) {
+      if (!rawUrl) return '';
+      if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://') || rawUrl.startsWith('data:')) {
+        return rawUrl;
+      }
+      if (this._urlCache.has(rawUrl)) {
+        return this._urlCache.get(rawUrl);
+      }
+      if (window.assetstore) {
+        const resolved = await window.assetstore.getAsset(rawUrl);
+        if (resolved) {
+          this._urlCache.set(rawUrl, resolved);
+          return resolved;
+        }
+      }
+      if (window.electronAPI?.getAsset) {
+        const resolved = await window.electronAPI.getAsset(rawUrl);
+        if (resolved) {
+          this._urlCache.set(rawUrl, resolved);
+          return resolved;
+        }
+      }
+      return rawUrl;
     },
     start() {
       try {
@@ -166,7 +197,7 @@ const custombackground = {
           background-image: none !important;
         }
         html.ypp-bg-active .overlay {
-          background-color: rgba(0, 0, 0, 0.6) !important; 
+          background-color: rgba(0, 0, 0, 0.6) !important;
           backdrop-filter: blur(2px) !important;
         }
         html.ypp-bg-active .modal,
@@ -198,8 +229,9 @@ const custombackground = {
       this.themeEl.textContent = this.getThemeCss();
     },
 
-    apply() {
-      const url = this.getActiveUrl();
+    async apply() {
+      const rawUrl = this.getActiveUrl();
+      const url = await this._resolveUrl(rawUrl);
       const op = this.getOpacity();
       const alpha = Math.max(0, Math.min(1, 1 - op));
       const overlay = 'rgba(20, 21, 25, ' + alpha.toFixed(3) + ')';

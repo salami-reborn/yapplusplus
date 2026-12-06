@@ -25,7 +25,6 @@ const imagesearch = {
       document.addEventListener('keydown', this._onKey, true);
       window.addEventListener('resize', this._onClose, true);
       window.addEventListener('scroll', this._onClose, true);
-      console.log('[ImageSearch] armed');
     },
 
     stop() {
@@ -39,7 +38,6 @@ const imagesearch = {
       }
       if (this.cssEl) { this.cssEl.remove(); this.cssEl = null; }
       this.closeMenu();
-      console.log('[ImageSearch] disarmed');
     },
 
     injectCss() {

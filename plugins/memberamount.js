@@ -100,8 +100,6 @@
 
       all_rows.push.apply(all_rows, page);
       offset += page.length;
-
-      // If the server supplies the exact count, stop as soon as every row is fetched.
       if (exact_total !== null && offset >= exact_total) break;
     }
 
@@ -158,8 +156,6 @@
             encodeURIComponent(server_id) +
             '&select=user_id&order=user_id.asc'
           );
-
-          // Count unique user IDs rather than the length of a single capped response.
           var member_ids = new Set();
           members.forEach(function(member) {
             if (member && member.user_id != null) {
@@ -186,7 +182,6 @@
               if (online_ids.has(user_id)) online++;
             });
           } catch (e) {
-            // Keep showing the total if the online-user endpoint is unavailable.
           }
 
           var result = {
@@ -270,8 +265,6 @@
       }
 
       var counts = await this.get_counts(server_id);
-
-      // Avoid rendering a result for the previous server after a quick server switch.
       if (active_server() !== server_id) return;
 
       var current_container = find_member_container();
@@ -318,7 +311,6 @@
       }, 8000);
 
       this.refresh();
-      console.log('[MemberCount] armed');
     },
 
     stop() {
@@ -343,7 +335,6 @@
 
       this.cache.clear();
       this.inflight.clear();
-      console.log('[MemberCount] disarmed');
     },
   };
 

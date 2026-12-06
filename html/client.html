@@ -43,6 +43,16 @@
                     gothheart: await window.electronAPI.getAsset('blackheart.png')
                 };
                 await webview.executeJavaScript(`window.YapPlusAssets = ${JSON.stringify(assets)};`);
+
+                const assetstoreCode = await window.electronAPI.getAssetstore();
+                if (assetstoreCode && assetstoreCode.trim().length > 0) {
+                    try {
+                        await webview.executeJavaScript(assetstoreCode);
+                    } catch (err) {
+                        console.error('[Yap++] assetstore load error:', err);
+                    }
+                }
+
                 setTimeout(async () => {
                     const plugincode = await window.electronAPI.getPlugins();
                     if (plugincode && plugincode.trim().length > 0) {

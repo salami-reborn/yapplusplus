@@ -168,6 +168,14 @@ function getthemecode() {
 
 ipcMain.handle('get-plugins', () => getplugincode());
 
+ipcMain.handle('get-assetstore', () => {
+  try {
+    return fs.readFileSync(path.join(appdir, 'assetstore.js'), 'utf-8');
+  } catch (e) {
+    return '';
+  }
+});
+
 const yaplaysessions = new Map();
 const yaplayActions = ['set_mute', 'set_deafen', 'leave_call'];
 
@@ -320,7 +328,6 @@ function yaplayconnect(connection) {
         try {
             socket.send(JSON.stringify({ type: 'hello', version: 2, name: 'Yap++', client_version: app.getVersion(), actions: yaplayActions }));
         } catch { failed(); return; }
-        // A v1 overlay never acknowledges the hello. It supports all three controls.
         connection.timeout = setTimeout(() => {
             if (connection.socket !== socket || socket.readyState !== WebSocket.OPEN || accepted !== null) return;
             try {

@@ -65,4 +65,3 @@ const SIXSEVEN = {
 
 
 PluginHost.register(SIXSEVEN);
-PluginHost.register(imasigma);
