@@ -39,10 +39,8 @@
     'plugins/emojimarkdowncopy.js', 'plugins/quickmention.js',
     'plugins/custombackground.js', 'plugins/messagelogger.js',
     'plugins/draftsave.js', 'plugins/badges.js', 'plugins/developervariables.js',
-    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js',
-    'signature.js'
+    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js'
   ];
-  const FALLBACK_CORE = ['assetstore.js'];
   const FALLBACK_THEMES = [
     'themes/AnticBlue.css', 'themes/Stuff.css', 'themes/amoled.css',
     'themes/adhd_muted.css', 'themes/bamboo.css',
@@ -296,7 +294,6 @@
     const themes = {};
     const assets = {};
 
-    const coreentries = tree.filter((f) => FALLBACK_CORE.includes(f.path));
     const loaded = await Promise.all([
       Promise.all(
         assetentries.map(async (entry) => {
@@ -323,16 +320,6 @@
         })
       ),
       Promise.all(
-        coreentries.map(async (entry) => {
-          try {
-            return await gettext(entry);
-          } catch (e) {
-            failed.push(entry.path);
-            return null;
-          }
-        })
-      ),
-      Promise.all(
         pluginentries.map(async (entry) => {
           try {
             return await gettext(entry);
@@ -344,8 +331,7 @@
       )
     ]);
 
-    const coreSources = loaded[2].filter((s) => s !== null);
-    const sources = loaded[3].filter((s) => s !== null);
+    const sources = loaded[2].filter((s) => s !== null);
     if (!sources.length) throw new Error('no plugins could be loaded. github may be rate limiting you for a few min.');
     persist();
 
@@ -358,7 +344,6 @@
       madeelectron = true;
       window.electronAPI = {
         getPlugins: async () => sources.join('\n'),
-        getAssetstore: async () => coreSources.join('\n'),
         getAsset: async (name) => filecache[name] || null,
         getThemes: async () => themes,
         getPreloadPath: () => '',
@@ -386,7 +371,6 @@
     } catch (e) {}
 
     const before = new Set(Object.getOwnPropertyNames(window));
-    if (coreSources.length) runcode(coreSources.join('\n'));
     runcode(sources.join('\n'));
     injected = Object.getOwnPropertyNames(window).filter((key) => !before.has(key));
 

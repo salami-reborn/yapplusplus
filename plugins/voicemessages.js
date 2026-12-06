@@ -109,6 +109,7 @@ const customvoice = {
     }
     this.timer = setInterval(function () { self.ensurebtn(); }, 800);
     this.ensurebtn();
+    console.log('[CustomVoice] armed');
   },
   stop() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
@@ -119,6 +120,7 @@ const customvoice = {
     if (this.btn) { this.btn.remove(); this.btn = null; }
     if (this.input) { this.input.remove(); this.input = null; }
     this.armed = null;
+    console.log('[CustomVoice] disarmed');
   },
 };
 

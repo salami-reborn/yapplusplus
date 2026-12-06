@@ -86,12 +86,14 @@ const filenamedisguiser = {
     };
 
     this._fetchPatched = true;
+    console.log('[FilenameDisguiser] armed');
   },
 
   stop() {
     if (this.origXhrSend) { XMLHttpRequest.prototype.send = this.origXhrSend; this.origXhrSend = null; }
     if (this.origFetch) { window.fetch = this.origFetch; this.origFetch = null; }
     this._fetchPatched = false;
+    console.log('[FilenameDisguiser] disarmed');
   },
 };
 
