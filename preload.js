@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     yaplayExchange: (session, snapshot, notices, call) => ipcRenderer.invoke('yaplay-exchange', session, snapshot, notices, call),
     yaplayStop: (session) => ipcRenderer.invoke('yaplay-stop', session),
     getPlugins: () => ipcRenderer.invoke('get-plugins'),
+    getAssetstore: () => ipcRenderer.invoke('get-assetstore'),
     getAsset: (assetName) => ipcRenderer.invoke('get-asset', assetName),
     update: () => ipcRenderer.invoke('update'),
     getPreloadPath: () => preloadPath,

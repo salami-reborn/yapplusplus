@@ -1,0 +1,77 @@
+/* #1b1e28, #1b1e28, #89ddff, #e4e4e4 */
+.app, .chat-wrap, .main, .chat, .messages, .messages-inner, .main-head {
+  background-color: #1b1e28 !important;
+}
+
+nav.rail, aside.sidebar, .side-panel, .user-bar {
+  background-color: #1b1e28 !important;
+  border-right: 1px solid #2d3140 !important;
+}
+
+.main-head {
+  border-bottom: 1px solid #2d3140 !important;
+}
+
+body, .msg-text, .msg-head, .channel-name, .user-bar-name {
+  color: #e4e4e4 !important;
+}
+
+a, .mention, .sidebar-channel.active, .channel-item.active {
+  color: #89ddff !important;
+}
+
+.channel-item.active {
+  background-color: #89ddff !important;
+  color: #1b1e28 !important;
+  border-left: 3px solid #89ddff !important;
+  border-radius: 6px !important;
+}
+
+.channel-item.active * {
+  color: #1b1e28 !important;
+}
+
+.rail-item {
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+}
+
+.rail-item.active {
+  background-color: #89ddff !important;
+  border: 1px solid #2d3140 !important;
+}
+
+.msg {
+  border-radius: 8px !important;
+  border-left: 3px solid transparent !important;
+}
+
+.msg:hover {
+  background-color: #252935 !important;
+  border-left: 3px solid #89ddff !important;
+}
+
+.msg.mentioned {
+  background-color: rgba(137, 221, 255, 0.15) !important;
+  border-left: 3px solid #89ddff !important;
+}
+
+.composer-box {
+  background-color: #1b1e28 !important;
+  border: 1px solid #2d3140 !important;
+  border-radius: 10px !important;
+}
+
+.composer-box textarea {
+  color: #e4e4e4 !important;
+}
+
+.composer-box:focus-within {
+  border-color: #89ddff !important;
+  box-shadow: 0 0 10px rgba(137, 221, 255, 0.25) !important;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #1b1e28; }
+::-webkit-scrollbar-thumb { background: #2d3140; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #89ddff; }

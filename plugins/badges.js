@@ -361,7 +361,6 @@
             clearInterval(this.healInterval);
             clearTimeout(this.paintTimer);
             document.querySelectorAll('.yp-staff-badge, .yp-helper-badge').forEach(el => el.remove());
-            console.log('[Libyapcore] [I]> [StaffBadge] disarmed');
         },
 
         schedulePaint() {
