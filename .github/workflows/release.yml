@@ -4,19 +4,27 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "New Git tag, for example U007 or v1.2.3"
+        description: "New git tag for example U007"
         required: true
         type: string
       title:
-        description: "Release title (defaults to the tag)"
+        description: "Release title"
         type: string
       app_version:
-        description: "Optional numeric app version, for example 1.2.3"
+        description: "num app versiion"
         type: string
       prerelease:
         description: "Mark the GitHub release as a prerelease"
         type: boolean
         default: false
+      contributors:
+        description: "Github mention so finally i can put people in the contributors list"
+        type: string
+        required: false
+      custom_notes:
+        description: "optional custom release notes"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -165,8 +173,35 @@ jobs:
           RELEASE_TITLE: ${{ inputs.title }}
           PRERELEASE: ${{ inputs.prerelease }}
           APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          CONTRIBUTORS: ${{ inputs.contributors }}
+          CUSTOM_NOTES: ${{ inputs.custom_notes }}
         run: |
-          gh release create --target "$GITHUB_SHA" --title "${RELEASE_TITLE:-$RELEASE_TAG}" \
-            --prerelease="$PRERELEASE" --generate-notes --notes "App version: $APP_VERSION." -- "$RELEASE_TAG" \
-            release/YapPlusPlus-macos-arm64.zip release/YapPlusPlus-macos-x64.zip \
-            release/YapPlusPlus-linux-x64.AppImage release/YapPlusPlus-windows-x64.exe
+          if [[ -n "$CUSTOM_NOTES" ]]; then
+            NOTES="$CUSTOM_NOTES"
+          else
+            NOTES="App version: $APP_VERSION."
+          fi
+
+          if [[ -n "$CONTRIBUTORS" && "$CONTRIBUTORS" != "None" ]]; then
+            NOTES="$NOTES"$'\n\n'"A huge shoutout to:"
+            IFS=',' read -ra USERS <<< "$CONTRIBUTORS"
+            for user in "${USERS[@]}"; do
+              clean_user=$(echo "$user" | xargs)
+              if [[ -n "$clean_user" ]]; then
+                NOTES="$NOTES @$clean_user"
+              fi
+            done
+            NOTES="$NOTES for making this update possible!"
+          fi
+
+          if [[ -n "$CUSTOM_NOTES" ]]; then
+            gh release create --target "$GITHUB_SHA" --title "${RELEASE_TITLE:-$RELEASE_TAG}" \
+              --prerelease="$PRERELEASE" --notes "$NOTES" -- "$RELEASE_TAG" \
+              release/YapPlusPlus-macos-arm64.zip release/YapPlusPlus-macos-x64.zip \
+              release/YapPlusPlus-linux-x64.AppImage release/YapPlusPlus-windows-x64.exe
+          else
+            gh release create --target "$GITHUB_SHA" --title "${RELEASE_TITLE:-$RELEASE_TAG}" \
+              --prerelease="$PRERELEASE" --generate-notes --notes "$NOTES" -- "$RELEASE_TAG" \
+              release/YapPlusPlus-macos-arm64.zip release/YapPlusPlus-macos-x64.zip \
+              release/YapPlusPlus-linux-x64.AppImage release/YapPlusPlus-windows-x64.exe
+          fi
