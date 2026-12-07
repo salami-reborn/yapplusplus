@@ -229,7 +229,7 @@
         for (const [key, label] of list) {
           const chip = document.createElement('span');
           const on = hasFn(key);
-          chip.className = 'yp-pv-chip ' + (on ? (this.DANGER.has(key) ? 'danger' : 'on') : 'off');
+          chip.className = 'yp-pv-chip ' + (on ? 'on' : 'danger');
           chip.textContent = label;
           chip.title = key;
           chips.appendChild(chip);
@@ -379,7 +379,7 @@
           ref.body.appendChild(hint);
         }
 
-        const realRoles = (serverData.roles || []).filter((r) => !r.auto || r.auto === 'none');
+        const realRoles = serverData.roles || [];
         if (!realRoles.length) {
           const hint = document.createElement('div');
           hint.className = 'yp-pv-hint';
@@ -404,7 +404,7 @@
             chips.className = 'yp-pv-chips';
             for (const [k, label] of own) {
               const chip = document.createElement('span');
-              chip.className = 'yp-pv-chip ' + (this.DANGER.has(k) ? 'danger' : 'on');
+              chip.className = 'yp-pv-chip on';
               chip.textContent = label;
               chip.title = k;
               chips.appendChild(chip);
@@ -413,7 +413,7 @@
           } else {
             const hint = document.createElement('div');
             hint.className = 'yp-pv-hint';
-            hint.textContent = 'All the good oll default perms so like 0 extra perms';
+            hint.textContent = 'No permissions.';
             ref.body.appendChild(hint);
           }
         }
