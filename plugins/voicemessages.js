@@ -3,7 +3,7 @@
 const customvoice = {
   id: 'customvoice',
   name: 'Custom voice messages',
-  description: 'Send an audio file as a voice message!! please do not use this for you know what.',
+  description: 'Send an audio file as a voice message!! use this ethically.',
   origgum: null,
   armed: null,
   btn: null,
