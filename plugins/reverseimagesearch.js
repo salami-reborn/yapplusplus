@@ -1,7 +1,7 @@
 const imagesearch = {
     id: 'imagesearch',
     name: 'ImageSearch',
-    description: 'Find out if your E-girl is REALLY a girl.. (Credits to @shizu)',
+    description: 'Reverse image search images and more!!  (Made by @shizu)',
     ENGINES: [
       { name: 'Google Lens', make: function (u) { return 'https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(u); } },
       { name: 'SauceNAO',    make: function (u) { return 'https://saucenao.com/search.php?url=' + encodeURIComponent(u); } },

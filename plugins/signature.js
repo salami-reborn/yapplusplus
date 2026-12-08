@@ -1,7 +1,7 @@
 const signature = {
   id: 'signature',
   name: 'Signature',
-  description: `Have your own lovely little signature!! (look at this plugin's settings twin <3).`,
+  description: `Have your own lovely little signature!! (look at this plugin's settings).`,
   origFetch: null,
   storageKey: 'yapplus.signature.text',
   getText() {

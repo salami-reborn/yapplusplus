@@ -1,7 +1,7 @@
 const custombackground = {
     id: 'custombackground',
     name: 'Custom Background',
-    description: 'Set a custom background!!! (Credits: @shizu)',
+    description: 'Set a custom background and custom theme!!! (Made by: @shizu)',
 
     cssEl: null,
     themeEl: null,
