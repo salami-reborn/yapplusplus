@@ -15,6 +15,11 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');
 
 
 
+/**
+ * Refreshes the bundled badge plugin and image assets from the repository.
+ * Release mode only; local development keeps checked-out files intact.
+ * @returns {Promise<void>}
+ */
 async function updatebadges() {
     if (!hotdir || localmode) return;
 
@@ -68,6 +73,10 @@ async function updatebadges() {
     } catch (e) {}
 }
 
+/** Parse a URL without allowing malformed input to escape as an exception.
+ * @param {string} url Candidate URL.
+ * @returns {URL|null} Parsed URL, or null when invalid.
+ */
 function parseurl(url) {
     try {
         return new URL(url);
@@ -75,12 +84,20 @@ function parseurl(url) {
         return null;
     }
 }
+/** Check whether a URL targets one of the app's first-party web hosts.
+ * @param {string} url Candidate URL.
+ * @returns {boolean}
+ */
 function isinternal(url) {
     const parsed = parseurl(url);
     if (!parsed) return false;
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
     return internalhosts.some(h => parsed.hostname === h || parsed.hostname.endsWith('.' + h));
 }
+/** Open a supported external URL and reject unsupported protocols.
+ * @param {string} url Candidate URL.
+ * @returns {boolean} Whether the URL passed the protocol check.
+ */
 function openexternal(url) {
     const parsed = parseurl(url);
     if (!parsed || !externalprotocols.includes(parsed.protocol)) return false;
@@ -109,6 +126,10 @@ app.on('web-contents-created', (event, contents) => {
     contents.on('will-redirect', guard);
 });
 
+/** Resolve an app resource, preferring hot files in release mode.
+ * @param {string} relpath Path relative to the app root.
+ * @returns {string} Absolute filesystem path.
+ */
 function resolve(relpath) {
     const localpath = path.join(appdir, relpath);
     if (localmode) return localpath;
@@ -119,6 +140,7 @@ function resolve(relpath) {
     return localpath;
 }
 
+/** @returns {string[]} Plugin directories in lookup priority order. */
 function getplugindirs() {
     const dirs = [
         path.join(appdir, 'plugins'),
@@ -127,6 +149,7 @@ function getplugindirs() {
     return localmode ? dirs : dirs.reverse();
 }
 
+/** @returns {string[]} Theme directories in lookup priority order. */
 function getthemedirs() {
     const dirs = [
         path.join(appdir, 'themes'),
@@ -135,6 +158,10 @@ function getthemedirs() {
     return localmode ? dirs : dirs.reverse();
 }
 
+/**
+ * Read plugin sources in deterministic order, selecting one file per name.
+ * @returns {string} Concatenated plugin JavaScript for the renderer.
+ */
 function getplugincode() {
     const dirs = getplugindirs();
     const files = new Map();
@@ -156,6 +183,10 @@ function getplugincode() {
     return combinedcode;
 }
 
+/**
+ * Read available theme stylesheets, selecting the first copy of each filename.
+ * @returns {Record<string, string>} Map of stylesheet filename to CSS source.
+ */
 function getthemecode() {
     const dirs = getthemedirs();
     const themes = {};
@@ -176,6 +207,7 @@ const yaplaysessions = new Map();
 const yaplayActions = ['set_mute', 'set_deafen', 'leave_call'];
 const yaplayexpiry = 30000;
 
+/** @param {object} connection @returns {boolean} Whether its window is backgrounded. */
 function yaplaybackground(connection) {
     const contents = connection.contents;
     if (!contents || contents.isDestroyed()) return false;
@@ -185,6 +217,12 @@ function yaplaybackground(connection) {
     return Boolean(win && (!win.isVisible() || !win.isFocused() || win.isMinimized()));
 }
 
+/**
+ * Validate that an IPC request comes from the main Yapin webview frame.
+ * @param {Electron.IpcMainEvent|Electron.IpcMainInvokeEvent} event IPC event.
+ * @returns {number} Sender webContents id.
+ * @throws {Error} If the sender is not an allowed Yapin webview.
+ */
 function yaplaysource(event) {
     const frame = event.senderFrame;
     const url = frame && parseurl(frame.url);
@@ -195,6 +233,12 @@ function yaplaysource(event) {
     return event.sender.id;
 }
 
+/**
+ * Validate the Yapmod IPC caller and return its webContents.
+ * @param {Electron.IpcMainEvent|Electron.IpcMainInvokeEvent} event IPC event.
+ * @returns {Electron.WebContents}
+ * @throws {Error} If the sender is not an allowed Yapin webview.
+ */
 function yapmodsource(event) {
     const frame = event.senderFrame;
     const url = frame && parseurl(frame.url);
@@ -264,11 +308,21 @@ ipcMain.handle('fetch-yapmod-release', async (event) => {
     return { tag: release.tag_name, filename: asset.name, source };
 });
 
+/** Ensure an object contains only keys from the supplied allowlist.
+ * @param {unknown} value Candidate value.
+ * @param {string[]} fields Allowed property names.
+ * @returns {boolean}
+ */
 function yaplayfields(value, fields) {
     return value && typeof value === 'object' && !Array.isArray(value)
         && Object.keys(value).every(key => fields.includes(key));
 }
 
+/** Validate the renderer payload before it is sent to the local Yaplay client.
+ * @param {unknown} snapshot Voice and member state.
+ * @param {unknown} notices Notification payloads.
+ * @throws {Error} If any field, value, or payload size is invalid.
+ */
 function yaplayvalidate(snapshot, notices) {
     if (!yaplayfields(snapshot, ['in_call', 'members', 'muted', 'deafened'])
         || typeof snapshot.in_call !== 'boolean' || typeof snapshot.muted !== 'boolean'
@@ -303,6 +357,10 @@ function yaplayvalidate(snapshot, notices) {
     }
 }
 
+/** Close a Yaplay WebSocket and reset its per-connection state.
+ * @param {object} connection Yaplay session record.
+ * @returns {void}
+ */
 function yaplayclose(connection) {
     clearTimeout(connection.timeout);
     const socket = connection.socket;
@@ -317,6 +375,10 @@ function yaplayclose(connection) {
     }
 }
 
+/** Start a local Yaplay WebSocket connection when retry timing permits.
+ * @param {object} connection Yaplay session record.
+ * @returns {void}
+ */
 function yaplayconnect(connection) {
     if (connection.socket || Date.now() < connection.retry) return;
     const socket = new WebSocket(`ws://127.0.0.1:${connection.port}`);
@@ -492,6 +554,10 @@ ipcMain.handle('open-external', async (event, url) => {
 });
 
 // Contributions by @duckycore12
+/** Compute the SHA-1 used by Git for a blob's content and length.
+ * @param {Buffer} buf File contents.
+ * @returns {string} Git blob object hash.
+ */
 function gitblobsha(buf) {
     return crypto.createHash('sha1')
         .update(`blob ${buf.length}\0`)
@@ -500,6 +566,13 @@ function gitblobsha(buf) {
 }
 
 // Contribution by @duckycore12
+/** Fetch the repository manifest and normalize it to tree-style entries.
+ * @param {string} repoowner GitHub owner.
+ * @param {string} reponame Repository name.
+ * @param {string} branch Branch containing the manifest.
+ * @param {Record<string, string>} headers Request headers.
+ * @returns {Promise<Array<{type: string, path: string, sha: string}>>} Entries, or an empty list on failure.
+ */
 async function gettree(repoowner, reponame, branch, headers) {
     try {
         const manifesturl = `https://raw.githubusercontent.com/${repoowner}/${reponame}/${branch}/manifest.json?t=${Date.now()}`;
@@ -513,6 +586,11 @@ async function gettree(repoowner, reponame, branch, headers) {
     }
 }
 
+/**
+ * Synchronize approved runtime files into the hot-update directory.
+ * Downloads in small batches, removes stale files, and reports partial failures.
+ * @returns {Promise<{success: boolean, count: number, error?: string}>}
+ */
 async function update() { // contribution by @duckycore12
     const repoowner = 'salami-reborn';
     const reponame = 'yapplusplus';

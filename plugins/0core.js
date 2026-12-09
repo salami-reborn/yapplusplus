@@ -1,4 +1,8 @@
-// Shared plugin lifecycle and resource helpers.
+/**
+ * Shared plugin lifecycle manager. It serializes lifecycle transitions,
+ * reports plugin status, and releases context-managed resources on stop.
+ * @namespace PluginHost
+ */
 window.YapPlus = window.YapPlus || {};
 window.YapPlus.PluginHost = {
   plugins: [],
@@ -7,6 +11,13 @@ window.YapPlus.PluginHost = {
   _records: new Map(),
   _fetchPatched: false,
 
+  /**
+   * Register a plugin and restore its saved enabled state.
+   * @param {object} plugin Plugin descriptor with id and optional start/stop methods.
+   * @param {{enabledByDefault?: boolean}} [options]
+   * @returns {object} Registered descriptor (or existing descriptor with the same id).
+   * @throws {TypeError} If the descriptor has no non-empty string id.
+   */
   register(plugin, options = {}) {
     if (!plugin || typeof plugin !== 'object' || typeof plugin.id !== 'string' || !plugin.id.trim()) {
       throw new TypeError('A plugin must have a non-empty id.');
@@ -39,6 +50,12 @@ window.YapPlus.PluginHost = {
     return record;
   },
 
+  /** Build resource helpers tied to one plugin lifecycle record.
+   * @private
+   * @param {object} plugin Registered plugin.
+   * @param {object} record Internal lifecycle state.
+   * @returns {object} Lifecycle context passed to start and stop.
+   */
   _context(plugin, record) {
     const track = cleanup => {
       let active = true;
@@ -79,6 +96,10 @@ window.YapPlus.PluginHost = {
     };
   },
 
+  /** Enable a plugin, waiting for an in-progress transition when necessary.
+   * @param {object} plugin Registered plugin.
+   * @returns {Promise<boolean>} True when enabled; false if start failed.
+   */
   async enable(plugin) {
     const record = this._record(plugin);
     if (record.state === 'enabled') return true;
@@ -113,6 +134,10 @@ window.YapPlus.PluginHost = {
     return operation;
   },
 
+  /** Stop a plugin and dispose context-tracked resources.
+   * @param {object} plugin Registered plugin.
+   * @returns {Promise<boolean>} True when stopped successfully.
+   */
   async disable(plugin) {
     const record = this._record(plugin);
     if (record.operation) await record.operation;
@@ -142,19 +167,42 @@ window.YapPlus.PluginHost = {
     record.cleanups.clear();
   },
 
+  /** Restart a plugin through its normal stop and start lifecycle.
+   * @param {object} plugin Registered plugin.
+   * @returns {Promise<boolean>} Whether the new start succeeded.
+   */
   async restart(plugin) { await this.disable(plugin); return this.enable(plugin); },
+  /** Persist an enabled preference and apply it immediately.
+   * @param {object} plugin Registered plugin.
+   * @param {boolean} enabled Desired state.
+   * @returns {Promise<boolean>}
+   */
   async setEnabled(plugin, enabled) {
     localStorage.setItem(`yapplus.plugin.${plugin.id}`, enabled ? '1' : '0');
     return enabled ? this.enable(plugin) : this.disable(plugin);
   },
   isEnabled(plugin) { return localStorage.getItem(`yapplus.plugin.${plugin.id}`) === '1'; },
+  /** Read the current lifecycle state and any start/stop error.
+   * @param {object} plugin Registered plugin.
+   * @returns {{state: string, error: string|null}}
+   */
   getStatus(plugin) {
     const record = this._records.get(plugin);
     return record ? { state: record.state, error: record.error ? String(record.error.message || record.error) : null } : { state: 'unregistered', error: null };
   },
   all() { return this.plugins.slice(); },
+  /** Subscribe to lifecycle status changes.
+   * @param {(plugin: object, status: {state: string, error: string|null}) => void} fn Listener.
+   * @returns {() => void} Unsubscribe function.
+   */
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
 
+  /**
+   * Add or replace a transformer for outgoing message text.
+   * The transformer runs only while its owning plugin is enabled.
+   * @param {string} id Owning plugin id.
+   * @param {(content: string) => string} fn Text transformation.
+   */
   addFetchTransformer(id, fn) {
     this.removeFetchTransformer(id);
     this.fetchTransformers.push({ id, fn });
@@ -181,6 +229,9 @@ window.YapPlus.PluginHost = {
       return origFetch.call(this, input, init);
     };
   },
+  /** Remove a plugin's outgoing message transformer.
+   * @param {string} id Owning plugin id.
+   */
   removeFetchTransformer(id) { this.fetchTransformers = this.fetchTransformers.filter(item => item.id !== id); },
 };
 const thisHost = window.YapPlus.PluginHost;

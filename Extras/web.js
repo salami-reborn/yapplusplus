@@ -69,6 +69,7 @@
     'assets/yppIcon.png', 'assets/yapjsbadge.png'
   ];
 
+  /** Show a short-lived status message while syncing the web fallback. */
   function note(msg, bad) {
     try {
       const t = document.createElement('div');
@@ -82,6 +83,7 @@
     } catch (e) {}
   }
 
+  /** Read the persisted cache, returning an empty object if storage is invalid. */
   function readsaved() {
     try {
       return JSON.parse(localStorage.getItem(cachekey) || '{}') || {};
@@ -89,6 +91,7 @@
       return {};
     }
   }
+  /** Persist downloaded sources and manifest metadata in localStorage. */
   function persist() {
     try {
       localStorage.setItem(cachekey, JSON.stringify({
@@ -99,6 +102,7 @@
       }));
     } catch (e) {}
   }
+  /** @returns {Promise<Record<string, string>|null>} Latest file hash manifest. */
   async function fetchManifest() {
     try {
       const r = await fetch(rawbase + 'manifest.json' + '?t=' + Date.now());
@@ -107,6 +111,7 @@
     } catch (e) { return null; }
   }
 
+  /** Resolve the manifest into paths, falling back to the built-in file list. */
   async function gettree() {
     const manifest = await fetchManifest();
     if (manifest && typeof manifest === 'object' && Object.keys(manifest).length > 0) {
@@ -117,6 +122,10 @@
     return files.map((path) => ({ path, sha: '' }));
   }
 
+  /** Fetch one manifest entry, retrying once without a cache-buster.
+   * @param {{path: string, sha?: string}} entry Repository file entry.
+   * @returns {Promise<Response>}
+   */
   async function fetchfile(entry) {
     const tries = [
       () => fetch(rawbase + entry.path + '?t=' + Date.now()),
@@ -135,6 +144,10 @@
     throw new Error(entry.path + ' returned ' + last);
   }
 
+  /** Read cached or remote text for a manifest entry.
+   * @param {{path: string, sha?: string}} entry Repository file entry.
+   * @returns {Promise<string>}
+   */
   async function gettext(entry) {
     const key = entry.sha || entry.path;
     if (store.text[key] !== undefined) return store.text[key];
@@ -144,9 +157,14 @@
     return text;
   }
 
+  /** Infer a content type from a resource path. */
   function mimefor(path) {
     return mimes[path.split('.').pop().toLowerCase()] || 'application/octet-stream';
   }
+  /** Convert a Blob to its data URL representation.
+   * @param {Blob} blob Resource bytes.
+   * @returns {Promise<string>}
+   */
   function todataurl(blob) {
     return new Promise((resolve, reject) => {
       const fr = new FileReader();
@@ -155,6 +173,10 @@
       fr.readAsDataURL(blob);
     });
   }
+  /** Read a cached or remote asset as a data URL.
+   * @param {{path: string, sha?: string}} entry Repository asset entry.
+   * @returns {Promise<string>}
+   */
   async function getasset(entry) {
     const key = entry.sha || entry.path;
     if (store.assets[key]) return store.assets[key];
@@ -165,12 +187,14 @@
     return url;
   }
 
+  /** Case-insensitive lexical ordering for resource names. */
   function byname(a, b) {
     const x = a.toLowerCase();
     const y = b.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   }
 
+  /** Execute a plugin bundle, falling back to script injection for CSP errors. */
   function runcode(code) {
     try {
       (0, eval)(code);
@@ -183,6 +207,7 @@
     }
   }
 
+  /** Tear down injected plugins, styles, globals, and registered cleanups. */
   function unload() {
     const host = window.PluginHost;
     (window.__yapplusteardowns || []).splice(0).forEach((fn) => {
@@ -218,6 +243,10 @@
     }
     window.__yapplusweb = false;
   }
+  /**
+   * Fetch changed runtime resources and prune cached entries removed upstream.
+   * @returns {Promise<{success: boolean, updated?: number, failed?: string[], error?: string}>}
+   */
   async function doUpdate() {
     const manifest = await fetchManifest();
     if (!manifest || typeof manifest !== 'object' || Object.keys(manifest).length === 0) {
