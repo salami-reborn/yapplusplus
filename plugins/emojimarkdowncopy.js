@@ -56,5 +56,8 @@
     },
     stop() {},
   };
+  if (localStorage.getItem('yapplus.plugin.emoji-markdown-copy') === null) {
+    localStorage.setItem('yapplus.plugin.emoji-markdown-copy', '1');
+  }
   window.PluginHost.register(plugin);
 })();

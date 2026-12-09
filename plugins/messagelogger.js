@@ -213,8 +213,6 @@
 
       this.stopped = false;
 
-      localStorage.removeItem(edit_key);
-
       this.saved_messages.clear();
       this.edited_history.clear();
 
@@ -270,7 +268,6 @@
       this.saved_messages.clear();
       this.edited_history.clear();
 
-      localStorage.removeItem(edit_key);
     },
   };
 
