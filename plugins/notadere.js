@@ -7,7 +7,7 @@ window.PluginHost.register({
   start() {
     if (window._imnotadereStarted) return;
     window._imnotadereStarted = true;
-    window.PluginHost.addFetchTransformer('imnotadere', function(content) {
+    window.PluginHost.addFetchTransformer('imnotadere', function (content) {
       if (content.startsWith('H-HMNPH.. ')) {
         content = content.slice('H-HMNPH.. '.length);
       }
@@ -31,5 +31,5 @@ window.PluginHost.register({
   stop() {
     window._imnotadereStarted = false;
     window.PluginHost.removeFetchTransformer('imnotadere');
-  }
+  },
 });

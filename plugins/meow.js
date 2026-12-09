@@ -5,7 +5,7 @@ if (!window.__meowInstalled) {
     name: 'Meow',
     description: 'M-meowww~',
     start() {
-      window.PluginHost.addFetchTransformer('meow', function(content) {
+      window.PluginHost.addFetchTransformer('meow', function (content) {
         let c = content;
         if (Math.random() < 0.5) {
           c = c.replace(/r/g, 'w').replace(/R/g, 'W').replace(/l/g, 'w').replace(/L/g, 'W');
@@ -16,6 +16,6 @@ if (!window.__meowInstalled) {
     },
     stop() {
       window.PluginHost.removeFetchTransformer('meow');
-    }
+    },
   });
 }

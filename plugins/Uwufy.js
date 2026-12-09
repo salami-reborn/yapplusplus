@@ -8,14 +8,18 @@ window.PluginHost.register({
     this.origFetch = window.fetch;
     const origFetch = this.origFetch;
     const actions = ['*BLUSHES*', '*SMIRKS*', '*tears*'];
-    window.fetch = function(input, init) {
+    window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
       const isInsert = url.indexOf('/rest/v1/messages') !== -1 && init && init.method === 'POST';
       if (isInsert && init.body) {
         try {
           const body = JSON.parse(init.body);
           if (typeof body.content === 'string') {
-            let content = body.content.replace(/l/g, 'w').replace(/L/g, 'W').replace(/r/g, 'w').replace(/R/g, 'W');
+            let content = body.content
+              .replace(/l/g, 'w')
+              .replace(/L/g, 'W')
+              .replace(/r/g, 'w')
+              .replace(/R/g, 'W');
             let words = content.split(' ');
             let newWords = [];
             for (let i = 0; i < words.length; i++) {
@@ -37,5 +41,5 @@ window.PluginHost.register({
       window.fetch = this.origFetch;
       this.origFetch = null;
     }
-  }
+  },
 });

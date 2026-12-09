@@ -3,25 +3,16 @@
 (function () {
   'use strict';
 
-
-
-
-
-
-
-  var storage_key = 'yapplus_msg_logger_cache';
   var edit_key = 'yapplus_msg_logger_edits';
-  var edit_icon = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.5"/><path d="M16 4h2a2 2 0 0 1 1.73 1"/><path d="M8 18h1"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg>';
+  var edit_icon =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.5"/><path d="M16 4h2a2 2 0 0 1 1.73 1"/><path d="M8 18h1"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg>';
 
-
-
-
-
-
-
-  
   function get_active_channel() {
-    var sels = ['.chat-row.active[data-nav-chan]', '.channel-row.active[data-nav-chan]', '[data-nav-chan].active'];
+    var sels = [
+      '.chat-row.active[data-nav-chan]',
+      '.channel-row.active[data-nav-chan]',
+      '[data-nav-chan].active',
+    ];
     for (var i = 0; i < sels.length; i++) {
       var el = document.querySelector(sels[i]);
       if (el) return el.getAttribute('data-nav-chan');
@@ -49,7 +40,7 @@
     save_to_storage() {
       try {
         var edit_obj = {};
-        this.edited_history.forEach(function(v, k) {
+        this.edited_history.forEach(function (v, k) {
           edit_obj[k] = v;
         });
         localStorage.setItem(edit_key, JSON.stringify(edit_obj));
@@ -75,7 +66,7 @@
       var container = this.pick_container();
       if (!container) return;
 
-      container.querySelectorAll('.msg-block:not([data-yp-ghost])').forEach(function(block) {
+      container.querySelectorAll('.msg-block:not([data-yp-ghost])').forEach(function (block) {
         var msg = block.querySelector('.msg[data-message-id]');
         if (!msg) return;
 
@@ -151,7 +142,7 @@
 
       var changed = false;
 
-      container.querySelectorAll('.msg-block:not([data-yp-ghost])').forEach(function(block) {
+      container.querySelectorAll('.msg-block:not([data-yp-ghost])').forEach(function (block) {
         var msg = block.querySelector('.msg[data-message-id]');
         if (!msg) return;
 
@@ -160,17 +151,23 @@
 
         if (id && text_container) {
           var new_text_el = text_container.querySelector('.yp-ml-edited-new');
-          var current_text = new_text_el ? new_text_el.textContent.trim() : text_container.textContent.trim();
+          var current_text = new_text_el
+            ? new_text_el.textContent.trim()
+            : text_container.textContent.trim();
 
           var existing = messagelogger.saved_messages.get(id);
 
           if (!existing) {
             messagelogger.saved_messages.set(id, {
               channel: channel,
-              text: current_text
+              text: current_text,
             });
           } else {
-            if (existing.text !== undefined && existing.text !== current_text && current_text !== '') {
+            if (
+              existing.text !== undefined &&
+              existing.text !== current_text &&
+              current_text !== ''
+            ) {
               var hist = messagelogger.edited_history.get(id) || [];
 
               if (hist[hist.length - 1] !== existing.text) {
@@ -195,7 +192,7 @@
 
       var self = this;
 
-      this.paint_timer = setTimeout(function() {
+      this.paint_timer = setTimeout(function () {
         self.paint_timer = null;
         self.paint();
       }, 80);
@@ -219,20 +216,20 @@
       this.load_from_storage();
       this.inject_css();
 
-      this.observer = new MutationObserver(function() {
+      this.observer = new MutationObserver(function () {
         self.schedule_paint();
       });
 
       this.observer.observe(document.documentElement, {
         childList: true,
-        subtree: true
+        subtree: true,
       });
 
-      this.scan_timer = setInterval(function() {
+      this.scan_timer = setInterval(function () {
         self.scan_dom();
       }, 500);
 
-      this.edit_timer = setInterval(function() {
+      this.edit_timer = setInterval(function () {
         self.paint();
       }, 1000);
     },
@@ -267,7 +264,6 @@
 
       this.saved_messages.clear();
       this.edited_history.clear();
-
     },
   };
 

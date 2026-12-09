@@ -44,7 +44,7 @@ const assetstore = {
   async saveAsset(filename, base64) {
     try {
       const db = await this._openDb();
-      const binary = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      const binary = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
       const blob = new Blob([binary], { type: this._guessMime(filename) });
 
       await new Promise((resolve, reject) => {

@@ -2,7 +2,7 @@
   if (window.__yapplusmenuinstalled) return;
   window.__yapplusmenuinstalled = true;
   const navid = 'yapplus-nav-button';
-const navaboutid = 'yapplus-nav-about-button';
+  const navaboutid = 'yapplus-nav-about-button';
   const navsettingsid = 'yapplus-nav-settings-button';
   const navthemesid = 'yapplus-nav-themes-button';
   const navcustomid = 'yapplus-nav-custom-button';
@@ -10,7 +10,7 @@ const navaboutid = 'yapplus-nav-about-button';
   const settingspanelid = 'yapplus-plugin-settings-panel';
   const themespanelid = 'yapplus-themes-panel';
   const custompanelid = 'yapplus-custom-plugins-panel';
-const aboutpanelid = 'yapplus-about-panel';
+  const aboutpanelid = 'yapplus-about-panel';
   const devkey = 'yapplus.devmode';
   const customkey = 'yapplus.customplugins';
 
@@ -82,21 +82,31 @@ const aboutpanelid = 'yapplus-about-panel';
     palette: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg>`,
     code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
     gear: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>`,
-    close: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+    close: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
   };
 
   function isdev() {
-    try { return localStorage.getItem(devkey) === '1'; } catch (e) { return false; }
+    try {
+      return localStorage.getItem(devkey) === '1';
+    } catch (e) {
+      return false;
+    }
   }
 
   function setdev(on) {
-    try { localStorage.setItem(devkey, on ? '1' : '0'); } catch (e) {}
+    try {
+      localStorage.setItem(devkey, on ? '1' : '0');
+    } catch (e) {}
   }
 
   function readcustom() {
     try {
       const raw = JSON.parse(localStorage.getItem(customkey) || '[]');
-      return Array.isArray(raw) ? raw.filter((item) => item && typeof item.key === 'string' && typeof item.code === 'string') : [];
+      return Array.isArray(raw)
+        ? raw.filter(
+            (item) => item && typeof item.key === 'string' && typeof item.code === 'string',
+          )
+        : [];
     } catch (e) {
       return [];
     }
@@ -177,7 +187,9 @@ const aboutpanelid = 'yapplus-about-panel';
       } catch (e) {}
       ['unregister', 'remove', 'unload'].forEach((name) => {
         if (typeof host[name] === 'function') {
-          try { host[name](plugin); } catch (e) {}
+          try {
+            host[name](plugin);
+          } catch (e) {}
         }
       });
     });
@@ -216,8 +228,15 @@ const aboutpanelid = 'yapplus-about-panel';
     overlay.appendChild(card);
     const body = card.querySelector('.yp-modal-body');
     card.querySelector('.yp-modal-close').addEventListener('click', closePluginModal);
-    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) closePluginModal(); });
-    const escHandler = (e) => { if (e.key === 'Escape') { closePluginModal(); document.removeEventListener('keydown', escHandler); } };
+    overlay.addEventListener('mousedown', (e) => {
+      if (e.target === overlay) closePluginModal();
+    });
+    const escHandler = (e) => {
+      if (e.key === 'Escape') {
+        closePluginModal();
+        document.removeEventListener('keydown', escHandler);
+      }
+    };
     document.addEventListener('keydown', escHandler);
     document.body.appendChild(overlay);
     cfg.render(body);
@@ -235,13 +254,15 @@ const aboutpanelid = 'yapplus-about-panel';
     const list = p.querySelector('#yapplus-plugin-list');
     function render() {
       list.innerHTML = '';
-      window.PluginHost.all().forEach(plugin => {
+      window.PluginHost.all().forEach((plugin) => {
         if (customset.has(plugin)) return;
         const row = document.createElement('div');
         row.className = 'yp-plugin-row';
         const info = document.createElement('div');
         info.innerHTML = `<div class="yp-plugin-name">${plugin.name}</div><div class="yp-plugin-desc">${plugin.description || ''}</div>`;
-        const status = window.PluginHost.getStatus ? window.PluginHost.getStatus(plugin) : { state: window.PluginHost.isEnabled(plugin) ? 'enabled' : 'disabled' };
+        const status = window.PluginHost.getStatus
+          ? window.PluginHost.getStatus(plugin)
+          : { state: window.PluginHost.isEnabled(plugin) ? 'enabled' : 'disabled' };
         const statusline = document.createElement('div');
         statusline.style.cssText = 'font-size:11px;color:#949ba4;margin-top:3px;';
         statusline.textContent = status.error ? `${status.state}: ${status.error}` : status.state;
@@ -253,7 +274,10 @@ const aboutpanelid = 'yapplus-about-panel';
           gear.className = 'yp-gear-btn';
           gear.innerHTML = SVGS.gear;
           gear.title = 'Plugin settings';
-          gear.addEventListener('click', (e) => { e.stopPropagation(); openPluginSettings(plugin); });
+          gear.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openPluginSettings(plugin);
+          });
           actions.appendChild(gear);
         }
         const label = document.createElement('label');
@@ -265,7 +289,9 @@ const aboutpanelid = 'yapplus-about-panel';
         slider.className = 'yp-slider';
         label.appendChild(input);
         label.appendChild(slider);
-        input.addEventListener('change', () => { window.PluginHost.setEnabled(plugin, input.checked); });
+        input.addEventListener('change', () => {
+          window.PluginHost.setEnabled(plugin, input.checked);
+        });
         actions.appendChild(label);
         if (status.state === 'error') {
           const retry = document.createElement('button');
@@ -362,7 +388,12 @@ const aboutpanelid = 'yapplus-about-panel';
     devswitch.checked = isdev();
     box.style.display = isdev() ? 'block' : 'none';
     devswitch.addEventListener('change', () => {
-      if (devswitch.checked && !confirm('Developer mode lets you run UNNOFICIAL plugins that COULD be malicious with full access to your account and messages inside Yappin. Only paste code you wrote or fully trust. Turn it on? PLEASE do not paste random plugins from random people in here.')) {
+      if (
+        devswitch.checked &&
+        !confirm(
+          'Developer mode lets you run UNNOFICIAL plugins that COULD be malicious with full access to your account and messages inside Yappin. Only paste code you wrote or fully trust. Turn it on? PLEASE do not paste random plugins from random people in here.',
+        )
+      ) {
         devswitch.checked = false;
         return;
       }
@@ -384,25 +415,29 @@ const aboutpanelid = 'yapplus-about-panel';
     const warningText = section.querySelector('#yp-reset-warning');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        const confirmed = confirm([
-          'this will delete every customization you have done on yap++!!!!',
-          'including customplugins, customthemes, custombackgrounds basically everything D:',
-          '',
-          'Only use this when troubleshooting an irreversible issue, like broken update system or if handsome humble salami told you to',
-          '',
-          'THIS WILL ALSO UNDO EVERY ONE OF YOUR UPDATES AND GET YOUR VERSION BACK ON THE RELEASE VERSION YOU MANUALLY INSTALLED!!!'
-        ].join('\n'));
+        const confirmed = confirm(
+          [
+            'this will delete every customization you have done on yap++!!!!',
+            'including customplugins, customthemes, custombackgrounds basically everything D:',
+            '',
+            'Only use this when troubleshooting an irreversible issue, like broken update system or if handsome humble salami told you to',
+            '',
+            'THIS WILL ALSO UNDO EVERY ONE OF YOUR UPDATES AND GET YOUR VERSION BACK ON THE RELEASE VERSION YOU MANUALLY INSTALLED!!!',
+          ].join('\n'),
+        );
 
         if (!confirmed) return;
 
         try {
           localStorage.clear();
           sessionStorage.clear();
-          const idbCleanup = (async () => {
+          (async () => {
             try {
               if (window.assetstore && window.assetstore.listAssets) {
                 const assets = await window.assetstore.listAssets();
-                const removePromises = assets.map(filename => window.assetstore.deleteAsset(filename).catch(() => {}));
+                const removePromises = assets.map((filename) =>
+                  window.assetstore.deleteAsset(filename).catch(() => {}),
+                );
                 await Promise.all(removePromises);
               }
               if (window.custombackground) {
@@ -421,9 +456,9 @@ const aboutpanelid = 'yapplus-about-panel';
             warningText.style.color = '#4CAF50';
             setstatus('Done!! :DD', '#4CAF50');
           }, 100);
-
         } catch (e) {
-          resetBtn.textContent = 'Reset FAILLEDD, wait no like actually how did you get this error im so confused';
+          resetBtn.textContent =
+            'Reset FAILLEDD, wait no like actually how did you get this error im so confused';
           resetBtn.style.background = '#ff4b4b';
           warningText.textContent = 'well this was the error:' + (e.message || e);
           warningText.style.color = '#ff4b4b';
@@ -434,7 +469,10 @@ const aboutpanelid = 'yapplus-about-panel';
     addbtn.addEventListener('click', () => {
       const code = codeinput.value;
       if (!code.trim()) {
-        setstatus('YO.. YOU, YOU HAVE LITTERALY NOTHING IN THE TEXTBOX... WHAT ARE WE DOING BRO :sob:;', '#ff4b4b');
+        setstatus(
+          'YO.. YOU, YOU HAVE LITTERALY NOTHING IN THE TEXTBOX... WHAT ARE WE DOING BRO :sob:;',
+          '#ff4b4b',
+        );
         return;
       }
       const entry = { key: 'cp' + Date.now().toString(36), code: code };
@@ -449,13 +487,25 @@ const aboutpanelid = 'yapplus-about-panel';
         saved.push(entry);
         const names = added.map((plugin) => plugin.name || plugin.id).join(', ');
         if (writecustom(saved)) {
-          setstatus('Added ' + names + '. Glad to have you making their own plugins on yap++!', '#00ff00');
+          setstatus(
+            'Added ' + names + '. Glad to have you making their own plugins on yap++!',
+            '#00ff00',
+          );
         } else {
-          setstatus('hm.. thats strange. ' + names + ', couldnt get added for some reason.. Are you sure the plugin code even works?', '#ff4b4b');
+          setstatus(
+            'hm.. thats strange. ' +
+              names +
+              ', couldnt get added for some reason.. Are you sure the plugin code even works?',
+            '#ff4b4b',
+          );
         }
         codeinput.value = '';
       } catch (e) {
-        setstatus('Some additional info, this might be the reason why your plugin couldnt load: ' + (e && e.message ? e.message : e), '#ff4b4b');
+        setstatus(
+          'Some additional info, this might be the reason why your plugin couldnt load: ' +
+            (e && e.message ? e.message : e),
+          '#ff4b4b',
+        );
       }
     });
 
@@ -463,7 +513,20 @@ const aboutpanelid = 'yapplus-about-panel';
 
     return section;
   }
-  const alltypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime', 'application/pdf', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'text/plain'];
+  const alltypes = [
+    'image/png',
+    'image/jpeg',
+    'image/gif',
+    'image/webp',
+    'video/mp4',
+    'video/webm',
+    'video/quicktime',
+    'application/pdf',
+    'audio/mpeg',
+    'audio/ogg',
+    'audio/wav',
+    'text/plain',
+  ];
 
   function renderFdSettings(body) {
     const sec = document.createElement('div');
@@ -480,13 +543,17 @@ const aboutpanelid = 'yapplus-about-panel';
     const tagswrap = sec.querySelector('#ypp-fd-tags');
     const custominput = sec.querySelector('#ypp-fd-custom');
     const addbtn = sec.querySelector('#ypp-fd-add');
-    function gettypes() { return window.filenamedisguiser ? window.filenamedisguiser.getEnabledTypes() : []; }
-    function savetypes(arr) { if (window.filenamedisguiser) window.filenamedisguiser.setEnabledTypes(arr); }
+    function gettypes() {
+      return window.filenamedisguiser ? window.filenamedisguiser.getEnabledTypes() : [];
+    }
+    function savetypes(arr) {
+      if (window.filenamedisguiser) window.filenamedisguiser.setEnabledTypes(arr);
+    }
     function rendertags() {
       tagswrap.innerHTML = '';
       const enabled = gettypes();
-      const allknown = alltypes.concat(enabled.filter(t => !alltypes.includes(t)));
-      allknown.forEach(type => {
+      const allknown = alltypes.concat(enabled.filter((t) => !alltypes.includes(t)));
+      allknown.forEach((type) => {
         const on = enabled.includes(type);
         const tag = document.createElement('span');
         tag.className = 'yp-type-tag';
@@ -496,7 +563,7 @@ const aboutpanelid = 'yapplus-about-panel';
         tag.textContent = type;
         tag.addEventListener('click', () => {
           const cur = gettypes();
-          savetypes(cur.includes(type) ? cur.filter(t => t !== type) : cur.concat([type]));
+          savetypes(cur.includes(type) ? cur.filter((t) => t !== type) : cur.concat([type]));
           rendertags();
         });
         tagswrap.appendChild(tag);
@@ -572,7 +639,9 @@ const aboutpanelid = 'yapplus-about-panel';
       const f = upfile.files?.[0];
       if (!f) return;
       if (f.size > 5 * 1024 * 1024) {
-        alert('I have good news and bad news, the bad news is that size DOES indeed matter.. but the good news is that it was too large. (max 5 megabytes)');
+        alert(
+          'I have good news and bad news, the bad news is that size DOES indeed matter.. but the good news is that it was too large. (max 5 megabytes)',
+        );
         upfile.value = '';
         return;
       }
@@ -664,7 +733,9 @@ const aboutpanelid = 'yapplus-about-panel';
       });
       cssinput.addEventListener('input', () => window.custombackground.setThemeCss(cssinput.value));
       if (srvsave && srvinput && window.custombackground.setServerUrl) {
-        srvsave.addEventListener('click', () => window.custombackground.setServerUrl(null, srvinput.value));
+        srvsave.addEventListener('click', () =>
+          window.custombackground.setServerUrl(null, srvinput.value),
+        );
       }
       if (srvclear && srvinput && window.custombackground.setServerUrl) {
         srvclear.addEventListener('click', () => {
@@ -692,8 +763,10 @@ const aboutpanelid = 'yapplus-about-panel';
     const fontReset = sec.querySelector('#ypp-custom-font-reset');
     if (window.customfont) {
       const curFont = window.customfont.getFont();
-      fontInput.value = (curFont === 'inherit') ? '' : curFont;
-      fontSave.addEventListener('click', () => window.customfont.setFont(fontInput.value || 'inherit'));
+      fontInput.value = curFont === 'inherit' ? '' : curFont;
+      fontSave.addEventListener('click', () =>
+        window.customfont.setFont(fontInput.value || 'inherit'),
+      );
       fontReset.addEventListener('click', () => {
         fontInput.value = '';
         window.customfont.setFont('inherit');
@@ -726,9 +799,13 @@ const aboutpanelid = 'yapplus-about-panel';
       try {
         window.yaplay.setPort(Number(yaplayport.value));
         yaplaystatus.textContent = window.yaplay.status;
-      } catch (error) { yaplaystatus.textContent = error.message; }
+      } catch (error) {
+        yaplaystatus.textContent = error.message;
+      }
     });
-    yaplaynotifications.addEventListener('change', () => window.yaplay?.setNotifications(yaplaynotifications.checked));
+    yaplaynotifications.addEventListener('change', () =>
+      window.yaplay?.setNotifications(yaplaynotifications.checked),
+    );
   }
 
   function renderSignatureSettings(body) {
@@ -751,7 +828,9 @@ const aboutpanelid = 'yapplus-about-panel';
     saveBtn.addEventListener('click', () => {
       localStorage.setItem(storageKey, textArea.value);
       saveBtn.textContent = 'Saved!';
-      setTimeout(() => { saveBtn.textContent = 'Save'; }, 1200);
+      setTimeout(() => {
+        saveBtn.textContent = 'Save';
+      }, 1200);
     });
     clearBtn.addEventListener('click', () => {
       localStorage.removeItem(storageKey);
@@ -788,13 +867,13 @@ const aboutpanelid = 'yapplus-about-panel';
           if (result.count > 0) {
             updateStatus.textContent = `Updated ${result.count} file(s)! You MUST restart the app to apply changes.`;
             updateStatus.style.color = '#00ff00';
-            
-            updateBtn.textContent = "Restart App";
+
+            updateBtn.textContent = 'Restart App';
             updateBtn.style.background = '#ff4b4b';
             updateBtn.disabled = false;
-            
-            updateBtn.onclick = () => { 
-                window.electronAPI.restartApp(); 
+
+            updateBtn.onclick = () => {
+              window.electronAPI.restartApp();
             };
           } else {
             updateStatus.textContent = 'Everything is already up to date!';
@@ -859,7 +938,10 @@ const aboutpanelid = 'yapplus-about-panel';
       } catch (e) {}
       const plugin = findyapmodplugin();
       const enabled = !!plugin && window.PluginHost.isEnabled(plugin);
-      yapmodstatus.textContent = message || (enabled && saved) || (filename ? 'Last fetched: ' + filename : 'Turn on to fetch the latest release.');
+      yapmodstatus.textContent =
+        message ||
+        (enabled && saved) ||
+        (filename ? 'Last fetched: ' + filename : 'Turn on to fetch the latest release.');
       yapmodstatus.style.color = color || (enabled && savedcolor ? savedcolor : '#949ba4');
     }
     renderyapmodstatus();
@@ -879,7 +961,11 @@ const aboutpanelid = 'yapplus-about-panel';
         renderyapmodstatus('Yapmod Client disabled.');
         return;
       }
-      if (!confirm(`Are you sure? Yapmod is known to have bugs when paired allong with yap++, They're actively getting fixed though :D`)) {
+      if (
+        !confirm(
+          `Are you sure? Yapmod is known to have bugs when paired allong with yap++, They're actively getting fixed though :D`,
+        )
+      ) {
         yapmodswitch.checked = false;
         return;
       }
@@ -894,7 +980,11 @@ const aboutpanelid = 'yapplus-about-panel';
         if (!release || typeof release.tag !== 'string' || typeof release.filename !== 'string') {
           throw new Error('GitHub returned an invalid Yapmod Client release.');
         }
-        if (typeof release.source !== 'string' || !release.source.trim() || new Blob([release.source]).size > 2 * 1024 * 1024) {
+        if (
+          typeof release.source !== 'string' ||
+          !release.source.trim() ||
+          new Blob([release.source]).size > 2 * 1024 * 1024
+        ) {
           throw new Error('The Yapmod Client bundle is empty or larger than 2 MB.');
         }
         localStorage.setItem(yapmodbundlekey, release.source);
@@ -903,7 +993,10 @@ const aboutpanelid = 'yapplus-about-panel';
         renderyapmodstatus(`Enabled ${release.tag}: ${release.filename}`);
       } catch (error) {
         yapmodswitch.checked = false;
-        renderyapmodstatus(error && error.message ? error.message : 'Could not fetch the latest release.', '#ff4b4b');
+        renderyapmodstatus(
+          error && error.message ? error.message : 'Could not fetch the latest release.',
+          '#ff4b4b',
+        );
       } finally {
         yapmodloading = false;
         syncyapmodswitch();
@@ -940,7 +1033,8 @@ const aboutpanelid = 'yapplus-about-panel';
       if (!entries.length) {
         const empty = document.createElement('div');
         empty.style.cssText = 'color:#949ba4; font-size:13px; text-align:center; padding:20px;';
-        empty.textContent = 'No custom plugins yet. Go to the yap++ settings and paste your customplugin to add one!';
+        empty.textContent =
+          'No custom plugins yet. Go to the yap++ settings and paste your customplugin to add one!';
         list.appendChild(empty);
         return;
       }
@@ -952,10 +1046,14 @@ const aboutpanelid = 'yapplus-about-panel';
         const info = document.createElement('div');
         const name = document.createElement('div');
         name.className = 'yp-plugin-name';
-        name.textContent = plugins.length ? plugins.map((plugin) => plugin.name || plugin.id).join(', ') : 'Failed to load';
+        name.textContent = plugins.length
+          ? plugins.map((plugin) => plugin.name || plugin.id).join(', ')
+          : 'Failed to load';
         const desc = document.createElement('div');
         desc.className = 'yp-plugin-desc';
-        desc.textContent = plugins.length ? (plugins[0].description || '') : 'Check the console for the error, or delete it.';
+        desc.textContent = plugins.length
+          ? plugins[0].description || ''
+          : 'Check the console for the error, or delete it.';
         info.appendChild(name);
         info.appendChild(desc);
 
@@ -993,7 +1091,9 @@ const aboutpanelid = 'yapplus-about-panel';
       });
     }
     render();
-    window.PluginHost.onChange(() => { if (list.isConnected) render(); });
+    window.PluginHost.onChange(() => {
+      if (list.isConnected) render();
+    });
 
     return p;
   }
@@ -1023,15 +1123,15 @@ const aboutpanelid = 'yapplus-about-panel';
     }
 
     let availableThemes = {};
-    
+
     async function loadThemes() {
       try {
         if (window.electronAPI && window.electronAPI.getThemes) {
           availableThemes = await window.electronAPI.getThemes();
         } else {
-          availableThemes = { "placeholder.css": "/* put a CSS (theme) here */" };
+          availableThemes = { 'placeholder.css': '/* put a CSS (theme) here */' };
         }
-      } catch(e) {}
+      } catch (e) {}
       renderThemes();
     }
 
@@ -1039,72 +1139,80 @@ const aboutpanelid = 'yapplus-about-panel';
       listContainer.innerHTML = '';
       const activeTheme = localStorage.getItem('yapplus.activeTheme') || '';
       const lowerFilter = filter.toLowerCase();
-      
-      let hasThemes = false;
-      Object.keys(availableThemes).sort().forEach(filename => {
-        if (!filename.endsWith('.css')) return;
-        const name = filename.replace('.css', '');
-        
-        if (lowerFilter && !name.toLowerCase().includes(lowerFilter)) return;
-        hasThemes = true;
 
-        const isActive = activeTheme === filename;
-        
-        const row = document.createElement('div');
-        row.className = 'yp-theme-row';
-        
-        const info = document.createElement('div');
-        info.className = 'yp-theme-info';
-        info.innerHTML = `
+      let hasThemes = false;
+      Object.keys(availableThemes)
+        .sort()
+        .forEach((filename) => {
+          if (!filename.endsWith('.css')) return;
+          const name = filename.replace('.css', '');
+
+          if (lowerFilter && !name.toLowerCase().includes(lowerFilter)) return;
+          hasThemes = true;
+
+          const isActive = activeTheme === filename;
+
+          const row = document.createElement('div');
+          row.className = 'yp-theme-row';
+
+          const info = document.createElement('div');
+          info.className = 'yp-theme-info';
+          info.innerHTML = `
           <div class="yp-theme-icon">${SVGS.palette}</div>
           <div class="yp-theme-name">${name}</div>
         `;
 
-        const previewMatch = availableThemes[filename].match(/^\s*\/\*\s*([#A-Fa-f0-9,\s]+)\s*\*\/\s*/m);
-        const colors = previewMatch
-          ? previewMatch[1].split(',').map(c => c.trim()).filter(c => /^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(c))
-          : [];
-        if (colors.length) {
-          const swatches = document.createElement('div');
-          swatches.className = 'yp-theme-swatches';
-          colors.slice(0, 4).forEach(color => {
-            const swatch = document.createElement('div');
-            swatch.className = 'yp-theme-swatch';
-            swatch.style.backgroundColor = color;
-            swatches.appendChild(swatch);
-          });
-          info.appendChild(swatches);
-        }
-
-        const label = document.createElement('label');
-        label.className = 'yp-switch';
-        const input = document.createElement('input');
-        input.type = 'checkbox';
-        input.checked = isActive;
-        
-        const slider = document.createElement('span');
-        slider.className = 'yp-slider';
-        
-        input.addEventListener('change', () => {
-          if (input.checked) {
-            listContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-              if (cb !== input) cb.checked = false;
+          const previewMatch = availableThemes[filename].match(
+            /^\s*\/\*\s*([#A-Fa-f0-9,\s]+)\s*\*\/\s*/m,
+          );
+          const colors = previewMatch
+            ? previewMatch[1]
+                .split(',')
+                .map((c) => c.trim())
+                .filter((c) => /^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(c))
+            : [];
+          if (colors.length) {
+            const swatches = document.createElement('div');
+            swatches.className = 'yp-theme-swatches';
+            colors.slice(0, 4).forEach((color) => {
+              const swatch = document.createElement('div');
+              swatch.className = 'yp-theme-swatch';
+              swatch.style.backgroundColor = color;
+              swatches.appendChild(swatch);
             });
-            applyTheme(filename);
-          } else {
-            applyTheme(null);
+            info.appendChild(swatches);
           }
+
+          const label = document.createElement('label');
+          label.className = 'yp-switch';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.checked = isActive;
+
+          const slider = document.createElement('span');
+          slider.className = 'yp-slider';
+
+          input.addEventListener('change', () => {
+            if (input.checked) {
+              listContainer.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                if (cb !== input) cb.checked = false;
+              });
+              applyTheme(filename);
+            } else {
+              applyTheme(null);
+            }
+          });
+
+          label.appendChild(input);
+          label.appendChild(slider);
+          row.appendChild(info);
+          row.appendChild(label);
+          listContainer.appendChild(row);
         });
-        
-        label.appendChild(input);
-        label.appendChild(slider);
-        row.appendChild(info);
-        row.appendChild(label);
-        listContainer.appendChild(row);
-      });
 
       if (!hasThemes) {
-        listContainer.innerHTML = '<div style="color:#949ba4; font-size:13px; text-align:center; padding:20px;">No themes found.</div>';
+        listContainer.innerHTML =
+          '<div style="color:#949ba4; font-size:13px; text-align:center; padding:20px;">No themes found.</div>';
       }
     }
 
@@ -1115,7 +1223,7 @@ const aboutpanelid = 'yapplus-about-panel';
         renderThemes(searchInput.value);
         return;
       }
-      
+
       localStorage.setItem('yapplus.activeTheme', filename);
       themeStyleEl.textContent = availableThemes[filename] || '';
       renderThemes(searchInput.value);
@@ -1153,7 +1261,8 @@ const aboutpanelid = 'yapplus-about-panel';
     } catch (err) {
       const msg = document.createElement('div');
       msg.style.cssText = 'padding:28px 40px;color:#ff4b4b;';
-      msg.textContent = 'Well shit, error code 67 (Panel failed to load). post this in the bug repport channel please.';
+      msg.textContent =
+        'Well shit, error code 67 (Panel failed to load). post this in the bug repport channel please.';
       target.appendChild(msg);
     }
   }
@@ -1167,13 +1276,29 @@ const aboutpanelid = 'yapplus-about-panel';
     if (!nav || !main) return;
 
     const observer = new MutationObserver(() => {
-      if (currentMode === 'settings' && !document.getElementById(settingspanelid) && main.innerHTML === '') {
+      if (
+        currentMode === 'settings' &&
+        !document.getElementById(settingspanelid) &&
+        main.innerHTML === ''
+      ) {
         safebuild(buildsettingspanel, main);
-      } else if (currentMode === 'plugins' && !document.getElementById(panelid) && main.innerHTML === '') {
-        safebuild(buildpanel, main);
-      } else if (currentMode === 'themes' && !document.getElementById(themespanelid) && main.innerHTML === '') {
+      } else if (
+        currentMode === 'plugins' &&
+        !document.getElementById(panelid) &&
+        main.innerHTML === ''
+      ) {
+        safebuild(buildpluginspanel, main);
+      } else if (
+        currentMode === 'themes' &&
+        !document.getElementById(themespanelid) &&
+        main.innerHTML === ''
+      ) {
         safebuild(buildthemespanel, main);
-      } else if (currentMode === 'custom' && !document.getElementById(custompanelid) && main.innerHTML === '') {
+      } else if (
+        currentMode === 'custom' &&
+        !document.getElementById(custompanelid) &&
+        main.innerHTML === ''
+      ) {
         safebuild(buildcustompanel, main);
       }
     });
@@ -1185,17 +1310,20 @@ const aboutpanelid = 'yapplus-about-panel';
     const header = document.createElement('div');
     header.id = 'yapplus-nav-header';
     header.style.cssText = 'box-sizing:border-box;width:100%;padding:4px 0;';
-    header.innerHTML = '<div style="box-sizing:border-box;height:1px;background:#4e5058;opacity:0.8;margin:6px 6px;"></div>' +
+    header.innerHTML =
+      '<div style="box-sizing:border-box;height:1px;background:#4e5058;opacity:0.8;margin:6px 6px;"></div>' +
       '<div style="box-sizing:border-box;padding:2px 8px;font-size:11px;font-weight:700;color:#949ba4;opacity:0.8;letter-spacing:0.04em;text-transform:uppercase;user-select:none;">Yap++</div>';
     nav.appendChild(header);
 
     const aboutbtn = document.createElement('button');
     aboutbtn.id = navaboutid;
-    aboutbtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cat preview-icon"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/></svg> <span>Yap++</span>';
+    aboutbtn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cat preview-icon"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/></svg> <span>Yap++</span>';
     aboutbtn.addEventListener('click', (e) => {
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
       currentMode = 'about';
-      nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      nav.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
       aboutbtn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildaboutpanel, main);
@@ -1206,9 +1334,10 @@ const aboutpanelid = 'yapplus-about-panel';
     btn.id = navid;
     btn.innerHTML = `${SVGS.plugins} <span>Plugins</span>`;
     btn.addEventListener('click', (e) => {
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
       currentMode = 'plugins';
-      nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      nav.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildpluginspanel, main);
@@ -1219,9 +1348,10 @@ const aboutpanelid = 'yapplus-about-panel';
     themesbtn.id = navthemesid;
     themesbtn.innerHTML = `${SVGS.theme} <span>Themes</span>`;
     themesbtn.addEventListener('click', (e) => {
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
       currentMode = 'themes';
-      nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      nav.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
       themesbtn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildthemespanel, main);
@@ -1231,29 +1361,37 @@ const aboutpanelid = 'yapplus-about-panel';
     const settingsbtn = document.createElement('button');
     settingsbtn.id = navsettingsid;
     settingsbtn.innerHTML = `${SVGS.settings} <span>Settings</span>`;
-    settingsbtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      currentMode = 'settings';
-      nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-      settingsbtn.classList.add('active');
-      main.innerHTML = '';
-      safebuild(buildsettingspanel, main);
-    }, true);
+    settingsbtn.addEventListener(
+      'pointerdown',
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        currentMode = 'settings';
+        nav.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+        settingsbtn.classList.add('active');
+        main.innerHTML = '';
+        safebuild(buildsettingspanel, main);
+      },
+      true,
+    );
     nav.appendChild(settingsbtn);
 
     const custombtn = document.createElement('button');
     custombtn.id = navcustomid;
     custombtn.innerHTML = `${SVGS.code} <span>Custom Plugins</span>`;
-    custombtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      currentMode = 'custom';
-      nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-      custombtn.classList.add('active');
-      main.innerHTML = '';
-      safebuild(buildcustompanel, main);
-    }, true);
+    custombtn.addEventListener(
+      'pointerdown',
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        currentMode = 'custom';
+        nav.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+        custombtn.classList.add('active');
+        main.innerHTML = '';
+        safebuild(buildcustompanel, main);
+      },
+      true,
+    );
     nav.appendChild(custombtn);
     customnavbtn = custombtn;
     updatecustomnav();
@@ -1262,7 +1400,7 @@ const aboutpanelid = 'yapplus-about-panel';
       const ours = [header, aboutbtn, btn, settingsbtn, themesbtn, custombtn];
       if (!ours.some((b) => e.target === b || b.contains(e.target))) {
         currentMode = null;
-        [panelid, settingspanelid, themespanelid, custompanelid, aboutpanelid].forEach(id => {
+        [panelid, settingspanelid, themespanelid, custompanelid, aboutpanelid].forEach((id) => {
           const el = document.getElementById(id);
           if (el && el.parentElement === main) {
             main.removeChild(el);
@@ -1273,7 +1411,7 @@ const aboutpanelid = 'yapplus-about-panel';
 
     const panelSweep = new MutationObserver(() => {
       if (currentMode === null) {
-        [panelid, settingspanelid, themespanelid, custompanelid, aboutpanelid].forEach(id => {
+        [panelid, settingspanelid, themespanelid, custompanelid, aboutpanelid].forEach((id) => {
           const el = document.getElementById(id);
           if (el && el.parentElement === main) {
             main.removeChild(el);
@@ -1282,7 +1420,9 @@ const aboutpanelid = 'yapplus-about-panel';
         return;
       }
       const ids = [panelid, settingspanelid, themespanelid, custompanelid];
-      const panel = ids.map(id => document.getElementById(id)).find(el => el && el.parentElement === main);
+      const panel = ids
+        .map((id) => document.getElementById(id))
+        .find((el) => el && el.parentElement === main);
       if (panel && main.children.length > 1) {
         main.removeChild(panel);
       }

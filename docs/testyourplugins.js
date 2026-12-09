@@ -10,39 +10,55 @@
   const running = new Set();
   const storagekey = (plugin) => 'yapplus.plugin.' + plugin.id;
   host.isEnabled = function (plugin) {
-    try { return localStorage.getItem(storagekey(plugin)) === '1'; } catch (e) { return false; }
+    try {
+      return localStorage.getItem(storagekey(plugin)) === '1';
+    } catch (e) {
+      return false;
+    }
   };
 
   function begin(plugin) {
     if (running.has(plugin.id)) return;
     running.add(plugin.id);
-    try { plugin.start(); } catch (e) { console.error('[Yap++ barebones] start failed', plugin.id, e); }
+    try {
+      plugin.start();
+    } catch (e) {
+      console.error('[Yap++ barebones] start failed', plugin.id, e);
+    }
   }
 
   function end(plugin) {
     if (!running.has(plugin.id)) return;
     running.delete(plugin.id);
-    try { plugin.stop(); } catch (e) { console.error('[Yap++ barebones] stop failed', plugin.id, e); }
+    try {
+      plugin.stop();
+    } catch (e) {
+      console.error('[Yap++ barebones] stop failed', plugin.id, e);
+    }
   }
-
-
-
 
   function notify(plugin) {
     host.listeners.forEach(function (fn) {
-      try { fn(plugin); } catch (e) { console.error('[Yap++ barebones] listener failed', e); }
+      try {
+        fn(plugin);
+      } catch (e) {
+        console.error('[Yap++ barebones] listener failed', e);
+      }
     });
   }
   function remember(plugin, on) {
-    try { localStorage.setItem(storagekey(plugin), on ? '1' : '0'); } catch (e) {}
+    try {
+      localStorage.setItem(storagekey(plugin), on ? '1' : '0');
+    } catch (e) {}
   }
   host.plugins.forEach(function (plugin) {
     if (host.isEnabled(plugin)) running.add(plugin.id);
   });
 
-
   host.register = function (plugin, enable) {
-    const at = host.plugins.findIndex(function (p) { return p.id === plugin.id; });
+    const at = host.plugins.findIndex(function (p) {
+      return p.id === plugin.id;
+    });
     if (at !== -1) {
       end(host.plugins[at]);
       host.plugins[at] = plugin;
@@ -54,15 +70,18 @@
     notify(plugin);
   };
 
-
-
   host.setEnabled = function (plugin, on) {
     remember(plugin, on);
-    if (on) begin(plugin); else end(plugin);
+    if (on) begin(plugin);
+    else end(plugin);
     notify(plugin);
   };
-  host.all = function () { return host.plugins.slice(); };
-  host.onChange = function (fn) { host.listeners.push(fn); };
+  host.all = function () {
+    return host.plugins.slice();
+  };
+  host.onChange = function (fn) {
+    host.listeners.push(fn);
+  };
   window.YapPlus.PluginHost = host;
   window.PluginHost = host;
 })();
@@ -79,8 +98,7 @@ const skibiditoilet = {
   start() {
     // example: say skibidi 67 ohio rizzler
   },
-  stop() {
-  },
+  stop() {},
 };
 
 window.PluginHost.register(skibiditoilet, true);

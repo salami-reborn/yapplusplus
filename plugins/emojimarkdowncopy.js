@@ -10,7 +10,11 @@
       function findEmoji(el) {
         for (let cur = el; cur && cur !== document.body; cur = cur.parentElement) {
           if (cur.tagName === 'IMG' && cur.src.includes('files.yapper.website/emojis/')) return cur;
-          if (cur.tagName === 'BUTTON' && cur.classList.contains('emoji-cell') && !cur.classList.contains('std')) {
+          if (
+            cur.tagName === 'BUTTON' &&
+            cur.classList.contains('emoji-cell') &&
+            !cur.classList.contains('std')
+          ) {
             const image = cur.querySelector('img[src*="files.yapper.website/emojis/"]');
             if (image) return image;
           }
@@ -39,15 +43,20 @@
             await navigator.clipboard.writeText(markdown);
             const popup = document.createElement('div');
             popup.textContent = 'Emoji markdown copied';
-            popup.style.cssText = 'position:fixed;bottom:40px;right:40px;padding:12px 18px;background:#1a1a1a;color:#fff;border:1px solid #444;border-radius:8px;z-index:999999;pointer-events:none;';
+            popup.style.cssText =
+              'position:fixed;bottom:40px;right:40px;padding:12px 18px;background:#1a1a1a;color:#fff;border:1px solid #444;border-radius:8px;z-index:999999;pointer-events:none;';
             document.body.appendChild(popup);
             context.onCleanup(() => popup.remove());
             context.timeout(() => popup.remove(), 1500);
-          } catch (error) { console.warn('[Yap++] Could not copy emoji markdown', error); }
+          } catch (error) {
+            console.warn('[Yap++] Could not copy emoji markdown', error);
+          }
         }, 1500);
       }
       const onUp = () => cancelPress();
-      const onLeave = event => { if (findEmoji(event.target) === pressedEl) cancelPress(); };
+      const onLeave = (event) => {
+        if (findEmoji(event.target) === pressedEl) cancelPress();
+      };
       context.listen(document, 'pointerdown', onDown, { passive: true });
       context.listen(document, 'pointerup', onUp, { passive: true });
       context.listen(document, 'pointerleave', onLeave, { passive: true });

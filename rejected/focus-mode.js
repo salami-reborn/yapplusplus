@@ -1,6 +1,6 @@
 // Contributed by @LordWarpix, 78e1b7f6-7e15-42fb-9537-d9cf5dc48933
 
-// rejected. Why R you using window.primitive instead of window.yapplus.primitive???? 
+// rejected. Why R you using window.primitive instead of window.yapplus.primitive????
 // and the name is both "Focus mode" and "Primitive" sob
 
 const primitive = {
@@ -24,10 +24,7 @@ const primitive = {
 
   toggle() {
     this.active = !this.active;
-    document.documentElement.classList.toggle(
-      'ypp-primitive-active',
-      this.active
-    );
+    document.documentElement.classList.toggle('ypp-primitive-active', this.active);
   },
 
   injectCss() {
@@ -76,7 +73,7 @@ const primitive = {
 
     const button = document.createElement('button');
     button.id = 'ypp-primitive-toggle';
-    button.textContent = 'Toggle Focus Mode'
+    button.textContent = 'Toggle Focus Mode';
     button.addEventListener('click', () => this.toggle());
     document.body.appendChild(button);
   },

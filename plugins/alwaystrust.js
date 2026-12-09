@@ -7,34 +7,44 @@
   var HIDE_ATTR = 'data-yp-alwaystrust';
   var DONE_ATTR = 'data-yp-alwaystrust-done';
 
-  var WARN_RE = new RegExp([
-    'leav(e|ing)\\s+(yapp?in|yapper|the app|this app|the site|this site)',
-    'external\\s+(link|site|website|url)',
-    'untrusted',
-    'suspicious',
-    'potentially\\s+(harmful|dangerous|unsafe|malicious)',
-    'unsafe\\s+(link|file|site)',
-    'harmful\\s+(link|file)',
-    'dangerous\\s+(link|file)',
-    'malicious',
-    'be careful',
-    'you\\s+(are|\u2019re|\'re)\\s+about\\s+to\\s+(open|visit|leave|download|go)',
-    'are you sure you want to\\s+(open|visit|go to|download|follow)',
-    '(this|the)\\s+(file|link|site|website)\\s+(may|might|could)\\s+(be\\s+)?(harm|danger|unsafe|contain|damage)',
-    'trust\\s+(this|the)\\s+(link|site|domain|file|website)'
-  ].join('|'), 'i');
+  var WARN_RE = new RegExp(
+    [
+      'leav(e|ing)\\s+(yapp?in|yapper|the app|this app|the site|this site)',
+      'external\\s+(link|site|website|url)',
+      'untrusted',
+      'suspicious',
+      'potentially\\s+(harmful|dangerous|unsafe|malicious)',
+      'unsafe\\s+(link|file|site)',
+      'harmful\\s+(link|file)',
+      'dangerous\\s+(link|file)',
+      'malicious',
+      'be careful',
+      "you\\s+(are|\u2019re|'re)\\s+about\\s+to\\s+(open|visit|leave|download|go)",
+      'are you sure you want to\\s+(open|visit|go to|download|follow)',
+      '(this|the)\\s+(file|link|site|website)\\s+(may|might|could)\\s+(be\\s+)?(harm|danger|unsafe|contain|damage)',
+      'trust\\s+(this|the)\\s+(link|site|domain|file|website)',
+    ].join('|'),
+    'i',
+  );
 
-  var YES_RE = /^(continue|proceed|open( link| anyway| file)?|visit( site| anyway)?|go( to (site|link|website))?|yes|ok(ay)?|trust|download( anyway)?|i understand|accept|confirm|sure|run|keep)\b/i;
-  var NO_RE = /cancel|close|back|dismiss|nevermind|never mind|\bno\b|\bstay\b|decline|deny|delete|remove|block|report|\u00d7|\u2715/i;
+  var YES_RE =
+    /^(continue|proceed|open( link| anyway| file)?|visit( site| anyway)?|go( to (site|link|website))?|yes|ok(ay)?|trust|download( anyway)?|i understand|accept|confirm|sure|run|keep)\b/i;
+  var NO_RE =
+    /cancel|close|back|dismiss|nevermind|never mind|\bno\b|\bstay\b|decline|deny|delete|remove|block|report|\u00d7|\u2715/i;
   var NO_CLASS_RE = /(^|\s)(ghost|secondary|cancel|close|link)(\s|$)/i;
 
-  function norm(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
+  function norm(s) {
+    return (s || '').replace(/\s+/g, ' ').trim();
+  }
 
   function injectCss() {
     if (document.getElementById(CSS_ID)) return;
     var s = document.createElement('style');
     s.id = CSS_ID;
-    s.textContent = '[' + HIDE_ATTR + ']{opacity:0!important;pointer-events:none!important;transition:none!important;animation:none!important;}';
+    s.textContent =
+      '[' +
+      HIDE_ATTR +
+      ']{opacity:0!important;pointer-events:none!important;transition:none!important;animation:none!important;}';
     document.head.appendChild(s);
   }
 
@@ -42,7 +52,12 @@
     var text = norm(el.textContent);
     if (!text || text.length > 600) return false;
     if (!WARN_RE.test(text)) return false;
-    if (el.querySelector('input[type = "text"], input[type = "password"], input[type = "email"], textarea, select')) return false;
+    if (
+      el.querySelector(
+        'input[type = "text"], input[type = "password"], input[type = "email"], textarea, select',
+      )
+    )
+      return false;
     return true;
   }
 
@@ -52,7 +67,12 @@
       var label = norm(b.textContent || b.getAttribute('aria-label'));
       if (!label || label.length > 30) return false;
       if (NO_RE.test(label)) return false;
-      if (NO_CLASS_RE.test(b.className && b.className.baseVal != null ? b.className.baseVal : (b.className || ''))) return false;
+      if (
+        NO_CLASS_RE.test(
+          b.className && b.className.baseVal != null ? b.className.baseVal : b.className || '',
+        )
+      )
+        return false;
       return YES_RE.test(label);
     });
     return good[0] || null;
@@ -61,7 +81,8 @@
   var alwaystrust = {
     id: 'alwaystrust',
     name: 'Always Trust',
-    description: 'Removes the annoying untrusted domain and suspicious file popup. (Credits: @frejablehhh)',
+    description:
+      'Removes the annoying untrusted domain and suspicious file popup. (Credits: @frejablehhh)',
     observer: null,
     timers: [],
 
@@ -70,7 +91,8 @@
       var self = this;
       var roots = [];
       if (node.matches && node.matches(ROOT_SEL)) roots.push(node);
-      if (node.querySelectorAll) roots = roots.concat(Array.prototype.slice.call(node.querySelectorAll(ROOT_SEL)));
+      if (node.querySelectorAll)
+        roots = roots.concat(Array.prototype.slice.call(node.querySelectorAll(ROOT_SEL)));
       roots.forEach(function (el) {
         if (el.hasAttribute(DONE_ATTR)) return;
 
@@ -78,7 +100,9 @@
         if (outer.hasAttribute(DONE_ATTR)) return;
 
         [0, 80, 250].forEach(function (delay) {
-          var t = setTimeout(function () { self.attempt(el, outer); }, delay);
+          var t = setTimeout(function () {
+            self.attempt(el, outer);
+          }, delay);
           self.timers.push(t);
         });
       });
@@ -95,7 +119,9 @@
         outer.setAttribute(HIDE_ATTR, '1');
         btn.click();
 
-        var t = setTimeout(function () { if (outer.isConnected) outer.removeAttribute(HIDE_ATTR); }, 700);
+        var t = setTimeout(function () {
+          if (outer.isConnected) outer.removeAttribute(HIDE_ATTR);
+        }, 700);
         this.timers.push(t);
         console.log('[Yap++ AlwaysTrust] auto-confirmed:', norm(btn.textContent));
       } catch (e) {
@@ -118,13 +144,20 @@
     },
 
     stop() {
-      if (this.observer) { this.observer.disconnect(); this.observer = null; }
+      if (this.observer) {
+        this.observer.disconnect();
+        this.observer = null;
+      }
       this.timers.forEach(clearTimeout);
       this.timers = [];
-      Array.prototype.slice.call(document.querySelectorAll('[' + HIDE_ATTR + ']')).forEach(function (el) { el.removeAttribute(HIDE_ATTR); });
+      Array.prototype.slice
+        .call(document.querySelectorAll('[' + HIDE_ATTR + ']'))
+        .forEach(function (el) {
+          el.removeAttribute(HIDE_ATTR);
+        });
       var css = document.getElementById(CSS_ID);
       if (css) css.remove();
-    }
+    },
   };
 
   window.YapPlus = window.YapPlus || {};
@@ -132,6 +165,5 @@
 
   try {
     window.PluginHost.register(alwaystrust);
-  } catch (e) {
-  }
+  } catch (e) {}
 })();

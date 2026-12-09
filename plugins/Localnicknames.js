@@ -2,13 +2,14 @@
 
 (function () {
   const CONFIG = {
-    storageKey: "yapplus_local_usernames",
+    storageKey: 'yapplus_local_usernames',
     usernameSelector:
       '[data-username], [class*="username"], [class*="author"], [class*="displayName"]',
-    idAttributes: ["data-user-id", "data-userid", "data-id"],
-    menuSelector: '[role="menu"], [class*="contextMenu"], [class*="context-menu"], [class*="ContextMenu"]',
-    menuAnchorText: ["Copy User ID", "Copy Message ID", "Reply"],
-    menuLabel: "Set local nickname",
+    idAttributes: ['data-user-id', 'data-userid', 'data-id'],
+    menuSelector:
+      '[role="menu"], [class*="contextMenu"], [class*="context-menu"], [class*="ContextMenu"]',
+    menuAnchorText: ['Copy User ID', 'Copy Message ID', 'Reply'],
+    menuLabel: 'Set local nickname',
     menuIcon:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" ' +
       'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
@@ -31,8 +32,7 @@
   function save() {
     try {
       localStorage.setItem(CONFIG.storageKey, JSON.stringify(nicknames));
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   function getId(el) {
@@ -50,7 +50,7 @@
 
   function getKey(el) {
     const id = getId(el);
-    return id ? "id:" + id : "name:" + getOriginal(el);
+    return id ? 'id:' + id : 'name:' + getOriginal(el);
   }
 
   function applyTo(el) {
@@ -66,9 +66,9 @@
 
     if (nick) {
       el.title = `Nickname for ${original}`;
-      el.dataset.luApplied = "1";
+      el.dataset.luApplied = '1';
     } else if (el.dataset.luApplied) {
-      el.removeAttribute("title");
+      el.removeAttribute('title');
       delete el.dataset.luApplied;
     }
   }
@@ -89,10 +89,10 @@
     const original = getOriginal(el);
     const key = getKey(el);
 
-    dialogEl = document.createElement("div");
+    dialogEl = document.createElement('div');
     dialogEl.style.cssText =
-      "position:fixed;inset:0;z-index:999999;display:flex;align-items:center;" +
-      "justify-content:center;background:rgba(0,0,0,.5);";
+      'position:fixed;inset:0;z-index:999999;display:flex;align-items:center;' +
+      'justify-content:center;background:rgba(0,0,0,.5);';
 
     dialogEl.innerHTML = `
       <div style="background:#2b2d31;color:#fff;padding:16px;border-radius:8px;
@@ -108,9 +108,9 @@
                   background:#5865f2;color:#fff;cursor:pointer;">Save</button>
         </div>
       </div>`;
-    dialogEl.querySelector(".lu-name").textContent = original;
-    const input = dialogEl.querySelector(".lu-input");
-    input.value = nicknames[key] || "";
+    dialogEl.querySelector('.lu-name').textContent = original;
+    const input = dialogEl.querySelector('.lu-input');
+    input.value = nicknames[key] || '';
 
     const commit = () => {
       const value = input.value.trim();
@@ -121,27 +121,27 @@
       applyAll();
     };
 
-    dialogEl.querySelector(".lu-save").onclick = commit;
-    dialogEl.querySelector(".lu-cancel").onclick = closeDialog;
-    dialogEl.addEventListener("mousedown", (e) => {
+    dialogEl.querySelector('.lu-save').onclick = commit;
+    dialogEl.querySelector('.lu-cancel').onclick = closeDialog;
+    dialogEl.addEventListener('mousedown', (e) => {
       if (e.target === dialogEl) closeDialog();
     });
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") commit();
-      if (e.key === "Escape") closeDialog();
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') commit();
+      if (e.key === 'Escape') closeDialog();
     });
 
     document.body.appendChild(dialogEl);
     input.focus();
   }
   function injectMenuItem(menu, target) {
-    if (menu.querySelector("[data-lu-item]")) return true;
+    if (menu.querySelector('[data-lu-item]')) return true;
     const template = findAnchorRow(menu);
     if (!template || !template.parentElement) return false;
 
     const item = template.cloneNode(true);
-    item.dataset.luItem = "1";
-    item.removeAttribute("id");
+    item.dataset.luItem = '1';
+    item.removeAttribute('id');
     const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
     let first = null;
     let slot = null;
@@ -153,22 +153,22 @@
         n.textContent = CONFIG.menuLabel;
       } else {
         if (!slot) slot = n.parentElement;
-        n.textContent = "";
+        n.textContent = '';
       }
     }
     if (!first) item.textContent = CONFIG.menuLabel;
-    const oldSvg = item.querySelector("svg");
+    const oldSvg = item.querySelector('svg');
     const icon = makeIcon(oldSvg);
     if (oldSvg) oldSvg.replaceWith(icon);
     else if (slot && slot !== item) slot.replaceChildren(icon);
     else item.appendChild(icon);
 
-    item.addEventListener("click", (e) => {
+    item.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       try {
-        document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-        document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       } catch (err) {}
       openDialog(target);
     });
@@ -177,26 +177,26 @@
     return true;
   }
   function makeIcon(oldSvg) {
-    const raw = (CONFIG.menuIcon || "").trim();
-    if (raw.startsWith("<")) {
-      const tpl = document.createElement("template");
+    const raw = (CONFIG.menuIcon || '').trim();
+    if (raw.startsWith('<')) {
+      const tpl = document.createElement('template');
       tpl.innerHTML = raw;
       const svg = tpl.content.firstElementChild;
       if (svg && oldSvg) {
-        ["class", "width", "height"].forEach((a) => {
+        ['class', 'width', 'height'].forEach((a) => {
           if (oldSvg.hasAttribute(a)) svg.setAttribute(a, oldSvg.getAttribute(a));
         });
       }
       if (svg) return svg;
     }
-    const span = document.createElement("span");
-    span.textContent = raw || "âœï¸";
+    const span = document.createElement('span');
+    span.textContent = raw || 'âœï¸';
     return span;
   }
   function findAnchorRow(menu) {
     for (const text of CONFIG.menuAnchorText) {
       let label = null;
-      menu.querySelectorAll("*").forEach((el) => {
+      menu.querySelectorAll('*').forEach((el) => {
         if (el.dataset && el.dataset.luItem) return;
         if (!el.textContent.trim().startsWith(text)) return;
         if (!label || label.contains(el)) label = el;
@@ -240,25 +240,26 @@
       if (!el) return;
       waitForMenuAndInject(el);
     };
-    document.addEventListener("contextmenu", menuHandler, true);
+    document.addEventListener('contextmenu', menuHandler, true);
   }
 
   function stop() {
     if (observer) observer.disconnect();
     observer = null;
-    if (menuHandler) document.removeEventListener("contextmenu", menuHandler, true);
+    if (menuHandler) document.removeEventListener('contextmenu', menuHandler, true);
     menuHandler = null;
     closeDialog();
-    document.querySelectorAll("[data-lu-original]").forEach((el) => {
+    document.querySelectorAll('[data-lu-original]').forEach((el) => {
       el.textContent = el.dataset.luOriginal;
-      el.removeAttribute("title");
+      el.removeAttribute('title');
       delete el.dataset.luApplied;
     });
   }
   PluginHost.register({
-    id: "localusernames",
-    name: "Local Usernames",
-    description: "Give people nicknames only you can see (right-click an username). (made by @jake1)",
+    id: 'localusernames',
+    name: 'Local Usernames',
+    description:
+      'Give people nicknames only you can see (right-click an username). (made by @jake1)',
     start,
     stop,
   });

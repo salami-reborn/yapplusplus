@@ -1,7 +1,8 @@
 const draftsaved = {
   id: 'draftsaved',
   name: 'Draft Saver',
-  description: 'Saves your unsent message drafts per channel so you dont lose them if you refresh or switch channels. (By @ood)',
+  description:
+    'Saves your unsent message drafts per channel so you dont lose them if you refresh or switch channels. (By @ood)',
   origFetch: null,
   origAddEventListener: null,
   addEventListenerWrapper: null,
@@ -18,13 +19,18 @@ const draftsaved = {
   pendingRestore: false,
 
   getKey() {
-    const channel = document.querySelector('.chat-row.active[data-nav-chan], .channel-row.active[data-nav-chan], [data-nav-chan].active');
+    const channel = document.querySelector(
+      '.chat-row.active[data-nav-chan], .channel-row.active[data-nav-chan], [data-nav-chan].active',
+    );
     const cid = channel?.getAttribute('data-nav-chan');
     return cid ? `yapplus.draft.${cid}` : null;
   },
 
   findComposer() {
-    return document.querySelector('.composer textarea, .composer-box textarea, textarea.msg-input') || document.querySelector('.composer textarea');
+    return (
+      document.querySelector('.composer textarea, .composer-box textarea, textarea.msg-input') ||
+      document.querySelector('.composer textarea')
+    );
   },
 
   start() {
@@ -42,9 +48,15 @@ const draftsaved = {
           try {
             const frame = JSON.parse(ev.data);
             const data = frame && frame.payload && frame.payload.data;
-            if (data && data.table === 'messages' && (data.type === 'INSERT' || frame.event === 'INSERT')) {
+            if (
+              data &&
+              data.table === 'messages' &&
+              (data.type === 'INSERT' || frame.event === 'INSERT')
+            ) {
               const record = data.record;
-              const channel = document.querySelector('.chat-row.active[data-nav-chan], .channel-row.active[data-nav-chan], [data-nav-chan].active');
+              const channel = document.querySelector(
+                '.chat-row.active[data-nav-chan], .channel-row.active[data-nav-chan], [data-nav-chan].active',
+              );
               const cid = channel?.getAttribute('data-nav-chan');
               if (record && record.channel_id === cid) {
                 const key = self.getKey();
@@ -129,13 +141,14 @@ const draftsaved = {
     if (!this.navObserver) {
       this.navObserver = new MutationObserver(() => {
         const composer = this.findComposer();
-        if (composer && (composer !== this.composer || this.getKey() !== this.composerKey)) this.installListeners();
+        if (composer && (composer !== this.composer || this.getKey() !== this.composerKey))
+          this.installListeners();
       });
       this.navObserver.observe(document.body, {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['class', 'data-nav-chan']
+        attributeFilter: ['class', 'data-nav-chan'],
       });
     }
   },
@@ -167,7 +180,9 @@ const draftsaved = {
       this.isRestoring = true;
       composer.value = saved || '';
       composer.dispatchEvent(new Event('input', { bubbles: true }));
-      setTimeout(() => { this.isRestoring = false; }, 100);
+      setTimeout(() => {
+        this.isRestoring = false;
+      }, 100);
     }
   },
 
@@ -180,9 +195,16 @@ const draftsaved = {
     }
     this.origAddEventListener = null;
     this.addEventListenerWrapper = null;
-    if (this.navObserver) { this.navObserver.disconnect(); this.navObserver = null; }
-    if (this.attachObserver) { this.attachObserver.disconnect(); this.attachObserver = null; }
-    if (this.saveTimer && this.composer) this.saveDraft(this.composer, this.pendingSaveKey, this.pendingSaveValue);
+    if (this.navObserver) {
+      this.navObserver.disconnect();
+      this.navObserver = null;
+    }
+    if (this.attachObserver) {
+      this.attachObserver.disconnect();
+      this.attachObserver = null;
+    }
+    if (this.saveTimer && this.composer)
+      this.saveDraft(this.composer, this.pendingSaveKey, this.pendingSaveValue);
     clearTimeout(this.saveTimer);
     this.saveTimer = null;
     this.pendingSaveKey = null;

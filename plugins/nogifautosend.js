@@ -1,4 +1,3 @@
-
 window.PluginHost.register({
   id: 'nogifautosend',
   name: 'No GIF Auto Send',
@@ -34,19 +33,26 @@ window.PluginHost.register({
 
       if (!picker) return;
 
-      if (target.closest(`
+      if (
+        target.closest(`
         [role="tab"],
         [role="tablist"],
         nav,
         [class*="favorite-btn" i],
         [class*="tab-button" i]
-      `)) return;
+      `)
+      )
+        return;
 
       const btn = target.closest('button, [role="button"]');
 
-      if (btn && /favou?rite|star|save|search|trending|recent|close|back/i.test(
-        [btn.title, btn.getAttribute('aria-label'), btn.textContent].join(' ')
-      )) return;
+      if (
+        btn &&
+        /favou?rite|star|save|search|trending|recent|close|back/i.test(
+          [btn.title, btn.getAttribute('aria-label'), btn.textContent].join(' '),
+        )
+      )
+        return;
 
       const tile = media.closest('[data-gif-url], [data-full-url]');
 
@@ -70,11 +76,14 @@ window.PluginHost.register({
 
       if (
         !/\.gif$/i.test(url.pathname) &&
-        !/(^|\.)(klipy\.com|klipy\.co|klipy\.io|klipy\.app|tenor\.com|giphy\.com)$/i.test(url.hostname)
-      ) return;
+        !/(^|\.)(klipy\.com|klipy\.co|klipy\.io|klipy\.app|tenor\.com|giphy\.com)$/i.test(
+          url.hostname,
+        )
+      )
+        return;
 
       const input = document.querySelector(
-        '.composer textarea, .composer-box textarea, textarea.msg-input'
+        '.composer textarea, .composer-box textarea, textarea.msg-input',
       );
 
       if (!input || input.disabled || input.readOnly) return;
@@ -99,22 +108,20 @@ window.PluginHost.register({
           'image/gif': 'gif',
           'image/webp': 'webp',
           'video/mp4': 'mp4',
-          'video/webm': 'webm'
+          'video/webm': 'webm',
         }[blob.type];
 
         if (!ext) throw new Error('Unsupported format');
 
         const file = new File([blob], 'gif.' + ext, {
-          type: blob.type
+          type: blob.type,
         });
 
         const dt = new DataTransfer();
         dt.items.add(file);
 
         const composer =
-          input.closest('.composer-box') ||
-          input.closest('.composer') ||
-          input.parentElement;
+          input.closest('.composer-box') || input.closest('.composer') || input.parentElement;
 
         const files = composer.querySelectorAll('input[type="file"]');
 
@@ -124,11 +131,13 @@ window.PluginHost.register({
           files[0].files = dt.files;
           files[0].dispatchEvent(new Event('change', { bubbles: true }));
         } else {
-          input.dispatchEvent(new ClipboardEvent('paste', {
-            clipboardData: dt,
-            bubbles: true,
-            cancelable: true
-          }));
+          input.dispatchEvent(
+            new ClipboardEvent('paste', {
+              clipboardData: dt,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
         }
       } catch (err) {
         console.error('[NoGIFAutoSend]', err);
@@ -145,5 +154,5 @@ window.PluginHost.register({
     this.active = false;
     window.removeEventListener('click', this.handler, true);
     this.handler = null;
-  }
+  },
 });

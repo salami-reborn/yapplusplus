@@ -1,19 +1,87 @@
 const copyattachmenttext = {
   id: 'copy-attachment-text',
   name: 'Copy attachment text',
-  description: 'Adds a "Copy text" button under plain-text file attachments. One click copies the whole file, or every text file on that message, to your clipboard. (Made by @LordWarpix)',
+  description:
+    'Adds a "Copy text" button under plain-text file attachments. One click copies the whole file, or every text file on that message, to your clipboard. (Made by @LordWarpix)',
 
   // Extensions Yapin shows in a file card that are safe to read as plain text.
   TEXT_EXT: new Set([
-    'txt', 'text', 'md', 'markdown', 'mdown', 'mkd', 'mdc',
-    'json', 'jsonc', 'json5', 'csv', 'tsv', 'log', 'nfo', 'diff', 'patch',
-    'yml', 'yaml', 'toml', 'ini', 'cfg', 'conf', 'properties', 'env',
-    'xml', 'html', 'htm', 'xhtml', 'css', 'scss', 'sass', 'less',
-    'js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'vue', 'svelte',
-    'sql', 'py', 'rb', 'go', 'rs', 'java', 'kt', 'kts', 'swift',
-    'c', 'h', 'cc', 'cpp', 'cxx', 'hpp', 'cs', 'lua', 'php', 'pl', 'pm',
-    'r', 'tex', 'rst', 'srt', 'vtt', 'sh', 'bash', 'zsh', 'fish', 'bat', 'cmd',
-    'ps1', 'psm1', 'gradle', 'dockerfile', 'makefile'
+    'txt',
+    'text',
+    'md',
+    'markdown',
+    'mdown',
+    'mkd',
+    'mdc',
+    'json',
+    'jsonc',
+    'json5',
+    'csv',
+    'tsv',
+    'log',
+    'nfo',
+    'diff',
+    'patch',
+    'yml',
+    'yaml',
+    'toml',
+    'ini',
+    'cfg',
+    'conf',
+    'properties',
+    'env',
+    'xml',
+    'html',
+    'htm',
+    'xhtml',
+    'css',
+    'scss',
+    'sass',
+    'less',
+    'js',
+    'mjs',
+    'cjs',
+    'jsx',
+    'ts',
+    'tsx',
+    'vue',
+    'svelte',
+    'sql',
+    'py',
+    'rb',
+    'go',
+    'rs',
+    'java',
+    'kt',
+    'kts',
+    'swift',
+    'c',
+    'h',
+    'cc',
+    'cpp',
+    'cxx',
+    'hpp',
+    'cs',
+    'lua',
+    'php',
+    'pl',
+    'pm',
+    'r',
+    'tex',
+    'rst',
+    'srt',
+    'vtt',
+    'sh',
+    'bash',
+    'zsh',
+    'fish',
+    'bat',
+    'cmd',
+    'ps1',
+    'psm1',
+    'gradle',
+    'dockerfile',
+    'makefile',
   ]),
   MAX_BYTES: 10 * 1024 * 1024,
   MAX_FILES: 50,
@@ -197,13 +265,19 @@ const copyattachmenttext = {
       const good = results.filter((r) => r.ok);
 
       if (!good.length) {
-        this.toast(results.some((r) => r.big) ? 'That file is too big to read' : 'Couldn\u2019t read the file text', true);
+        this.toast(
+          results.some((r) => r.big)
+            ? 'That file is too big to read'
+            : 'Couldn\u2019t read the file text',
+          true,
+        );
         return;
       }
 
-      const text = good.length === 1
-        ? good[0].text
-        : good.map((r) => '--- ' + r.name + ' ---\n' + r.text).join('\n\n');
+      const text =
+        good.length === 1
+          ? good[0].text
+          : good.map((r) => '--- ' + r.name + ' ---\n' + r.text).join('\n\n');
 
       if (!(await this.copy(text))) {
         this.toast('Couldn\u2019t copy to the clipboard', true);
@@ -212,7 +286,10 @@ const copyattachmenttext = {
 
       const missed = results.length - good.length;
       if (good.length === 1) this.toast('Copied ' + good[0].name);
-      else this.toast('Copied ' + good.length + ' files' + (missed ? ' (' + missed + ' skipped)' : ''));
+      else
+        this.toast(
+          'Copied ' + good.length + ' files' + (missed ? ' (' + missed + ' skipped)' : ''),
+        );
     } catch (err) {
       this.toast('Couldn\u2019t read the file text', true);
     } finally {
@@ -227,7 +304,7 @@ const copyattachmenttext = {
       const res = await fetch(file.href, {
         cache: 'no-store',
         credentials: 'omit',
-        referrerPolicy: 'no-referrer'
+        referrerPolicy: 'no-referrer',
       });
       if (!res.ok) return { ok: false, name: file.name };
 
@@ -260,7 +337,9 @@ const copyattachmenttext = {
     ta.focus();
     ta.select();
     let ok = false;
-    try { ok = document.execCommand('copy'); } catch (err) {}
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {}
     ta.remove();
     return ok;
   },
@@ -272,7 +351,7 @@ const copyattachmenttext = {
     t.textContent = message;
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 3000);
-  }
+  },
 };
 
 PluginHost.register(copyattachmenttext);

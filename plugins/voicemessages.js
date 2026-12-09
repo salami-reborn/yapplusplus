@@ -12,9 +12,14 @@ const customvoice = {
   toast(msg, bad) {
     const t = document.createElement('div');
     t.textContent = msg;
-    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1f22;border:1px solid ' + (bad ? '#ff4b4b' : '#e27ed3') + ';color:#dbdee1;padding:8px 14px;border-radius:8px;font-size:13px;z-index:2147483647;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:360px;';
+    t.style.cssText =
+      'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1f22;border:1px solid ' +
+      (bad ? '#ff4b4b' : '#e27ed3') +
+      ';color:#dbdee1;padding:8px 14px;border-radius:8px;font-size:13px;z-index:2147483647;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:360px;';
     document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 3500);
+    setTimeout(function () {
+      t.remove();
+    }, 3500);
   },
   findrec() {
     return document.querySelector('button[aria-label="Record a voice message"]');
@@ -39,7 +44,8 @@ const customvoice = {
     btn.className = 'icon-btn';
     btn.setAttribute('aria-label', 'Send an audio file as a voice message');
     btn.title = 'Send an audio file as a voice message';
-    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
+    btn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -51,7 +57,10 @@ const customvoice = {
   ensurebtn() {
     const rec = this.findrec();
     if (!rec || !rec.parentNode) {
-      if (this.btn) { this.btn.remove(); this.btn = null; }
+      if (this.btn) {
+        this.btn.remove();
+        this.btn = null;
+      }
       return;
     }
     if (this.btn && this.btn.isConnected && this.btn.nextSibling === rec) return;
@@ -83,7 +92,9 @@ const customvoice = {
       const stream = dest.stream;
       src.onended = function () {
         setTimeout(function () {
-          stream.getTracks().forEach(function (t) { t.stop(); });
+          stream.getTracks().forEach(function (t) {
+            t.stop();
+          });
           ctx.close();
         }, 400);
       };
@@ -107,18 +118,29 @@ const customvoice = {
         return self.origgum.call(md, constraints);
       };
     }
-    this.timer = setInterval(function () { self.ensurebtn(); }, 800);
+    this.timer = setInterval(function () {
+      self.ensurebtn();
+    }, 800);
     this.ensurebtn();
     console.log('[CustomVoice] armed');
   },
   stop() {
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
     if (this.origgum && navigator.mediaDevices) {
       navigator.mediaDevices.getUserMedia = this.origgum;
       this.origgum = null;
     }
-    if (this.btn) { this.btn.remove(); this.btn = null; }
-    if (this.input) { this.input.remove(); this.input = null; }
+    if (this.btn) {
+      this.btn.remove();
+      this.btn = null;
+    }
+    if (this.input) {
+      this.input.remove();
+      this.input = null;
+    }
     this.armed = null;
     console.log('[CustomVoice] disarmed');
   },

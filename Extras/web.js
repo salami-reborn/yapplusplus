@@ -16,7 +16,7 @@
     chud: 'CERTIFIEDCHUD.png',
     yppIcon: 'yppIcon.png',
     yapjsbadge: 'yapjsbadge.png',
-    gothheart: 'blackheart.png'
+    gothheart: 'blackheart.png',
   };
   const mimes = {
     png: 'image/png',
@@ -25,48 +25,92 @@
     gif: 'image/gif',
     webp: 'image/webp',
     svg: 'image/svg+xml',
-    ico: 'image/x-icon'
+    ico: 'image/x-icon',
   };
 
   const assetpattern = new RegExp('^assets/[^/]+\\.(' + Object.keys(mimes).join('|') + ')$', 'i');
-  const store = window.__yapplusstore || (window.__yapplusstore = { text: {}, assets: {}, manifest: {}, etag: '' });
+  const store =
+    window.__yapplusstore ||
+    (window.__yapplusstore = { text: {}, assets: {}, manifest: {}, etag: '' });
   const filecache = {};
   let injected = [];
   let madeelectron = false;
   const FALLBACK_PLUGINS = [
-    'plugins/0core.js', 'plugins/1menu.js', 'plugins/nya.js',
-    'plugins/permissionviewer.js', 'plugins/reverseimagesearch.js',
-    'plugins/emojimarkdowncopy.js', 'plugins/quickmention.js',
-    'plugins/custombackground.js', 'plugins/messagelogger.js',
-    'plugins/draftsave.js', 'plugins/badges.js', 'plugins/developervariables.js',
-    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js',
-    'assetstore.js', 'signature.js'
+    'plugins/0core.js',
+    'plugins/1menu.js',
+    'plugins/nya.js',
+    'plugins/permissionviewer.js',
+    'plugins/reverseimagesearch.js',
+    'plugins/emojimarkdowncopy.js',
+    'plugins/quickmention.js',
+    'plugins/custombackground.js',
+    'plugins/messagelogger.js',
+    'plugins/draftsave.js',
+    'plugins/badges.js',
+    'plugins/developervariables.js',
+    'plugins/memberamount.js',
+    'plugins/Localnicknames.js',
+    'plugins/yaplay.js',
+    'assetstore.js',
+    'signature.js',
   ];
   const FALLBACK_THEMES = [
-    'themes/AnticBlue.css', 'themes/Stuff.css', 'themes/amoled.css',
-    'themes/adhd_muted.css', 'themes/bamboo.css',
-    'themes/catppuccin_animated.css', 'themes/catppuccin_frappe.css',
-    'themes/catppuccin_mocha.css', 'themes/catppucin_macchiato.css',
-    'themes/contrast_demon.css', 'themes/cursed.css', 'themes/dirt.css',
-    'themes/disrespect.css', 'themes/dyslexia_friendly.css',
-    'themes/everforest.css', 'themes/eyegasm.css',
-    'themes/futuristic_dark.css', 'themes/futuristic_light.css',
-    'themes/gruvboxdark.css', 'themes/jellyfish.css', 'themes/jungleberry.css',
-    'themes/kanagawa.css', 'themes/lavender.css', 'themes/lemon_light.css',
-    'themes/matrix.css', 'themes/mellow.css', 'themes/monochrome.css',
-    'themes/mrrobot_larp.css', 'themes/nightfly.css',
-    'themes/oxocarbon.css', 'themes/productivityPro.css', 'themes/purple_haze.css',
-    'themes/retro95.css', 'themes/robloxstudio.css', 'themes/rosepine.css',
-    'themes/sad_sky.css', 'themes/simplekawaii.css', 'themes/sonokai.css',
-    'themes/solarized.css', 'themes/squircly.css', 'themes/tokyodark.css',
-    'themes/tokyonight.css', 'themes/vampire.css', 'themes/victory_oled.css',
-    'themes/whattheactual.css'
+    'themes/AnticBlue.css',
+    'themes/Stuff.css',
+    'themes/amoled.css',
+    'themes/adhd_muted.css',
+    'themes/bamboo.css',
+    'themes/catppuccin_animated.css',
+    'themes/catppuccin_frappe.css',
+    'themes/catppuccin_mocha.css',
+    'themes/catppucin_macchiato.css',
+    'themes/contrast_demon.css',
+    'themes/cursed.css',
+    'themes/dirt.css',
+    'themes/disrespect.css',
+    'themes/dyslexia_friendly.css',
+    'themes/everforest.css',
+    'themes/eyegasm.css',
+    'themes/futuristic_dark.css',
+    'themes/futuristic_light.css',
+    'themes/gruvboxdark.css',
+    'themes/jellyfish.css',
+    'themes/jungleberry.css',
+    'themes/kanagawa.css',
+    'themes/lavender.css',
+    'themes/lemon_light.css',
+    'themes/matrix.css',
+    'themes/mellow.css',
+    'themes/monochrome.css',
+    'themes/mrrobot_larp.css',
+    'themes/nightfly.css',
+    'themes/oxocarbon.css',
+    'themes/productivityPro.css',
+    'themes/purple_haze.css',
+    'themes/retro95.css',
+    'themes/robloxstudio.css',
+    'themes/rosepine.css',
+    'themes/sad_sky.css',
+    'themes/simplekawaii.css',
+    'themes/sonokai.css',
+    'themes/solarized.css',
+    'themes/squircly.css',
+    'themes/tokyodark.css',
+    'themes/tokyonight.css',
+    'themes/vampire.css',
+    'themes/victory_oled.css',
+    'themes/whattheactual.css',
   ];
   const FALLBACK_ASSETS = [
-    'assets/Staffcontrib.png', 'assets/Helper.png', 'assets/Vim.png',
-    'assets/Cutepotato.png', 'assets/whiteboxbadgeidkwhy.png',
-    'assets/Hefeelsverysigma.png', 'assets/CERTIFIEDCHUD.png',
-    'assets/yppIcon.png', 'assets/yapjsbadge.png'
+    'assets/Staffcontrib.png',
+    'assets/Helper.png',
+    'assets/Vim.png',
+    'assets/Cutepotato.png',
+    'assets/whiteboxbadgeidkwhy.png',
+    'assets/Hefeelsverysigma.png',
+    'assets/CERTIFIEDCHUD.png',
+    'assets/yppIcon.png',
+    'assets/yapjsbadge.png',
   ];
 
   /** Show a short-lived status message while syncing the web fallback. */
@@ -94,12 +138,15 @@
   /** Persist downloaded sources and manifest metadata in localStorage. */
   function persist() {
     try {
-      localStorage.setItem(cachekey, JSON.stringify({
-        text: store.text,
-        assets: store.assets,
-        manifest: store.manifest,
-        etag: store.etag
-      }));
+      localStorage.setItem(
+        cachekey,
+        JSON.stringify({
+          text: store.text,
+          assets: store.assets,
+          manifest: store.manifest,
+          etag: store.etag,
+        }),
+      );
     } catch (e) {}
   }
   /** @returns {Promise<Record<string, string>|null>} Latest file hash manifest. */
@@ -108,7 +155,9 @@
       const r = await fetch(rawbase + 'manifest.json' + '?t=' + Date.now());
       if (!r.ok) return null;
       return await r.json();
-    } catch (e) { return null; }
+    } catch (e) {
+      return null;
+    }
   }
 
   /** Resolve the manifest into paths, falling back to the built-in file list. */
@@ -253,7 +302,9 @@
       return { success: false, error: 'could not fetch manifest from github' };
     }
     const relevant = Object.keys(manifest).filter((p) =>
-      /^(plugins\/[^\/]+\.js|themes\/[^\/]+\.css|assets\/[^/]+\.(png|jpg|jpeg|gif|webp|svg|ico))$/i.test(p)
+      /^(plugins\/[^/]+\.js|themes\/[^/]+\.css|assets\/[^/]+\.(png|jpg|jpeg|gif|webp|svg|ico))$/i.test(
+        p,
+      ),
     );
     let updated = 0;
     const failed = [];
@@ -286,7 +337,10 @@
       if (!(path in manifest)) {
         delete store.manifest[path];
         const sha = store.manifest[path];
-        if (sha) { delete store.text[sha]; delete store.assets[sha]; }
+        if (sha) {
+          delete store.text[sha];
+          delete store.assets[sha];
+        }
       }
     }
 
@@ -302,8 +356,6 @@
     };
 
     const saved = readsaved();
-    if (!store.tree && saved.tree) {
-    }
     Object.keys(saved.text || {}).forEach((key) => {
       if (!(key in store.text)) store.text[key] = saved.text[key];
     });
@@ -316,8 +368,10 @@
     if (saved.etag) store.etag = saved.etag;
 
     const tree = await gettree();
-    const pluginentries = tree.filter((f) => /^plugins\/[^\/]+\.js$/.test(f.path)).sort((a, b) => byname(a.path, b.path));
-    const themeentries = tree.filter((f) => /^themes\/[^\/]+\.css$/.test(f.path));
+    const pluginentries = tree
+      .filter((f) => /^plugins\/[^/]+\.js$/.test(f.path))
+      .sort((a, b) => byname(a.path, b.path));
+    const themeentries = tree.filter((f) => /^themes\/[^/]+\.css$/.test(f.path));
     const assetentries = tree.filter((f) => assetpattern.test(f.path));
     const failed = [];
     const themes = {};
@@ -337,7 +391,7 @@
           } catch (e) {
             failed.push(entry.path);
           }
-        })
+        }),
       ),
       Promise.all(
         themeentries.map(async (entry) => {
@@ -346,7 +400,7 @@
           } catch (e) {
             failed.push(entry.path);
           }
-        })
+        }),
       ),
       Promise.all(
         pluginentries.map(async (entry) => {
@@ -356,12 +410,13 @@
             failed.push(entry.path);
             return null;
           }
-        })
-      )
+        }),
+      ),
     ]);
 
     const sources = loaded[2].filter((s) => s !== null);
-    if (!sources.length) throw new Error('no plugins could be loaded. github may be rate limiting you for a few min.');
+    if (!sources.length)
+      throw new Error('no plugins could be loaded. github may be rate limiting you for a few min.');
     persist();
 
     Object.keys(aliases).forEach((key) => {
@@ -378,11 +433,14 @@
         getPreloadPath: () => '',
         update: async () => doUpdate(),
         restartApp: () => location.reload(),
-        saveCustomPlugin: async () => ({ success: false, error: 'not supported in the web version' }),
+        saveCustomPlugin: async () => ({
+          success: false,
+          error: 'not supported in the web version',
+        }),
         openExternal: async (url) => {
           window.open(url, '_blank', 'noopener');
           return { success: true };
-        }
+        },
       };
     }
 

@@ -19,20 +19,33 @@ window.YapPlus.PluginHost = {
    * @throws {TypeError} If the descriptor has no non-empty string id.
    */
   register(plugin, options = {}) {
-    if (!plugin || typeof plugin !== 'object' || typeof plugin.id !== 'string' || !plugin.id.trim()) {
+    if (
+      !plugin ||
+      typeof plugin !== 'object' ||
+      typeof plugin.id !== 'string' ||
+      !plugin.id.trim()
+    ) {
       throw new TypeError('A plugin must have a non-empty id.');
     }
-    if (this.plugins.some(item => item.id === plugin.id)) {
+    if (this.plugins.some((item) => item.id === plugin.id)) {
       console.warn('[Yap++] Duplicate plugin id ignored:', plugin.id);
-      return this.plugins.find(item => item.id === plugin.id);
+      return this.plugins.find((item) => item.id === plugin.id);
     }
     if (typeof plugin.start !== 'function') plugin.start = function () {};
     if (typeof plugin.stop !== 'function') plugin.stop = function () {};
-    const record = { state: 'disabled', error: null, operation: null, cleanups: new Set(), context: null, started: false };
+    const record = {
+      state: 'disabled',
+      error: null,
+      operation: null,
+      cleanups: new Set(),
+      context: null,
+      started: false,
+    };
     this.plugins.push(plugin);
     this._records.set(plugin, record);
     const key = `yapplus.plugin.${plugin.id}`;
-    if (localStorage.getItem(key) === null && options.enabledByDefault) localStorage.setItem(key, '1');
+    if (localStorage.getItem(key) === null && options.enabledByDefault)
+      localStorage.setItem(key, '1');
     if (localStorage.getItem(key) === '1') void this.enable(plugin);
     this._emit(plugin);
     return plugin;
@@ -40,7 +53,11 @@ window.YapPlus.PluginHost = {
 
   _emit(plugin) {
     for (const listener of [...this.listeners]) {
-      try { listener(plugin, this.getStatus(plugin)); } catch (error) { console.error('[Yap++] Plugin host listener failed', error); }
+      try {
+        listener(plugin, this.getStatus(plugin));
+      } catch (error) {
+        console.error('[Yap++] Plugin host listener failed', error);
+      }
     }
   },
 
@@ -57,20 +74,26 @@ window.YapPlus.PluginHost = {
    * @returns {object} Lifecycle context passed to start and stop.
    */
   _context(plugin, record) {
-    const track = cleanup => {
+    const track = (cleanup) => {
       let active = true;
       const dispose = () => {
         if (!active) return;
         active = false;
         record.cleanups.delete(dispose);
-        try { cleanup(); } catch (error) { console.error(`[Yap++] ${plugin.id} cleanup failed`, error); }
+        try {
+          cleanup();
+        } catch (error) {
+          console.error(`[Yap++] ${plugin.id} cleanup failed`, error);
+        }
       };
       record.cleanups.add(dispose);
       return dispose;
     };
     return {
       id: plugin.id,
-      get signal() { return record.context?.controller.signal; },
+      get signal() {
+        return record.context?.controller.signal;
+      },
       onCleanup: track,
       listen(target, type, listener, options) {
         target.addEventListener(type, listener, options);
@@ -78,7 +101,10 @@ window.YapPlus.PluginHost = {
       },
       timeout(callback, delay, ...args) {
         let dispose;
-        const id = setTimeout(() => { dispose?.(); callback(...args); }, delay);
+        const id = setTimeout(() => {
+          dispose?.();
+          callback(...args);
+        }, delay);
         dispose = track(() => clearTimeout(id));
         return id;
       },
@@ -92,7 +118,10 @@ window.YapPlus.PluginHost = {
         track(() => observer.disconnect());
         return observer;
       },
-      addFetchTransformer(id, transform) { thisHost.addFetchTransformer(id, transform); track(() => thisHost.removeFetchTransformer(id)); },
+      addFetchTransformer(id, transform) {
+        thisHost.addFetchTransformer(id, transform);
+        track(() => thisHost.removeFetchTransformer(id));
+      },
     };
   },
 
@@ -119,8 +148,11 @@ window.YapPlus.PluginHost = {
         record.error = error;
         record.state = 'error';
         record.context.controller.abort();
-        try { await plugin.stop(context); }
-        catch (stopError) { console.error(`[Yap++] Plugin ${plugin.id} recovery stop failed`, stopError); }
+        try {
+          await plugin.stop(context);
+        } catch (stopError) {
+          console.error(`[Yap++] Plugin ${plugin.id} recovery stop failed`, stopError);
+        }
         record.started = false;
         await this._cleanup(plugin, record);
         console.error(`[Yap++] Plugin ${plugin.id} failed to start`, error);
@@ -148,8 +180,13 @@ window.YapPlus.PluginHost = {
       let ok = true;
       if (record.context) record.context.controller.abort();
       if (record.started) {
-        try { await plugin.stop(record.context ? this._context(plugin, record) : undefined); }
-        catch (error) { ok = false; record.error = error; console.error(`[Yap++] Plugin ${plugin.id} failed to stop`, error); }
+        try {
+          await plugin.stop(record.context ? this._context(plugin, record) : undefined);
+        } catch (error) {
+          ok = false;
+          record.error = error;
+          console.error(`[Yap++] Plugin ${plugin.id} failed to stop`, error);
+        }
       }
       record.started = false;
       await this._cleanup(plugin, record);
@@ -158,8 +195,12 @@ window.YapPlus.PluginHost = {
       return ok;
     })();
     record.operation = operation;
-    try { return await operation; }
-    finally { record.operation = null; this._emit(plugin); }
+    try {
+      return await operation;
+    } finally {
+      record.operation = null;
+      this._emit(plugin);
+    }
   },
 
   async _cleanup(plugin, record) {
@@ -171,7 +212,10 @@ window.YapPlus.PluginHost = {
    * @param {object} plugin Registered plugin.
    * @returns {Promise<boolean>} Whether the new start succeeded.
    */
-  async restart(plugin) { await this.disable(plugin); return this.enable(plugin); },
+  async restart(plugin) {
+    await this.disable(plugin);
+    return this.enable(plugin);
+  },
   /** Persist an enabled preference and apply it immediately.
    * @param {object} plugin Registered plugin.
    * @param {boolean} enabled Desired state.
@@ -181,21 +225,33 @@ window.YapPlus.PluginHost = {
     localStorage.setItem(`yapplus.plugin.${plugin.id}`, enabled ? '1' : '0');
     return enabled ? this.enable(plugin) : this.disable(plugin);
   },
-  isEnabled(plugin) { return localStorage.getItem(`yapplus.plugin.${plugin.id}`) === '1'; },
+  isEnabled(plugin) {
+    return localStorage.getItem(`yapplus.plugin.${plugin.id}`) === '1';
+  },
   /** Read the current lifecycle state and any start/stop error.
    * @param {object} plugin Registered plugin.
    * @returns {{state: string, error: string|null}}
    */
   getStatus(plugin) {
     const record = this._records.get(plugin);
-    return record ? { state: record.state, error: record.error ? String(record.error.message || record.error) : null } : { state: 'unregistered', error: null };
+    return record
+      ? {
+          state: record.state,
+          error: record.error ? String(record.error.message || record.error) : null,
+        }
+      : { state: 'unregistered', error: null };
   },
-  all() { return this.plugins.slice(); },
+  all() {
+    return this.plugins.slice();
+  },
   /** Subscribe to lifecycle status changes.
    * @param {(plugin: object, status: {state: string, error: string|null}) => void} fn Listener.
    * @returns {() => void} Unsubscribe function.
    */
-  onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
+  onChange(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  },
 
   /**
    * Add or replace a transformer for outgoing message text.
@@ -209,9 +265,13 @@ window.YapPlus.PluginHost = {
     if (this._fetchPatched) return;
     this._fetchPatched = true;
     const origFetch = window.fetch;
-    window.fetch = function(input, init) {
+    window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
-      const isInsert = url.includes('/rest/v1/messages') && init && init.method === 'POST' && typeof init.body === 'string';
+      const isInsert =
+        url.includes('/rest/v1/messages') &&
+        init &&
+        init.method === 'POST' &&
+        typeof init.body === 'string';
       if (isInsert) {
         try {
           const body = JSON.parse(init.body);
@@ -224,7 +284,9 @@ window.YapPlus.PluginHost = {
             }
             init = { ...init, body: JSON.stringify(body) };
           }
-        } catch (error) { console.error('[Yap++] Message transform failed', error); }
+        } catch (error) {
+          console.error('[Yap++] Message transform failed', error);
+        }
       }
       return origFetch.call(this, input, init);
     };
@@ -232,7 +294,9 @@ window.YapPlus.PluginHost = {
   /** Remove a plugin's outgoing message transformer.
    * @param {string} id Owning plugin id.
    */
-  removeFetchTransformer(id) { this.fetchTransformers = this.fetchTransformers.filter(item => item.id !== id); },
+  removeFetchTransformer(id) {
+    this.fetchTransformers = this.fetchTransformers.filter((item) => item.id !== id);
+  },
 };
 const thisHost = window.YapPlus.PluginHost;
 window.PluginHost = thisHost;

@@ -14,7 +14,8 @@ const charactercounter = {
   makeel() {
     const el = document.createElement('div');
     el.id = 'yapplus-charcounter';
-    el.style.cssText = 'position:fixed;z-index:50;pointer-events:none;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#23a55a;text-shadow:0 1px 2px rgba(0,0,0,.6);display:none;right:40px;bottom:10px;';
+    el.style.cssText =
+      'position:fixed;z-index:50;pointer-events:none;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#23a55a;text-shadow:0 1px 2px rgba(0,0,0,.6);display:none;right:40px;bottom:10px;';
     document.body.appendChild(el);
     return el;
   },
@@ -23,7 +24,8 @@ const charactercounter = {
     if (n >= 500) return '#f0b232';
     return '#23a55a';
   },
-  tick() { // 10fps basically what i get when i try to run minecraft
+  tick() {
+    // 10fps basically what i get when i try to run minecraft
     if (!this.el || !this.el.isConnected) this.el = this.makeel();
     const box = this.findbox();
     const input = this.findinput();
@@ -31,11 +33,13 @@ const charactercounter = {
       this.el.style.display = 'none';
       return;
     }
-    if (document.getElementById('yapplus-panel') ||
-        document.getElementById('yapplus-themes-panel') ||
-        document.getElementById('yapplus-settings-panel') ||
-        document.getElementById('yapplus-about-panel') ||
-        document.getElementById('yapplus-custom-plugins-panel')) {
+    if (
+      document.getElementById('yapplus-panel') ||
+      document.getElementById('yapplus-themes-panel') ||
+      document.getElementById('yapplus-settings-panel') ||
+      document.getElementById('yapplus-about-panel') ||
+      document.getElementById('yapplus-custom-plugins-panel')
+    ) {
       this.el.style.display = 'none';
       return;
     }
@@ -54,11 +58,19 @@ const charactercounter = {
     if (this.timer) return;
     const self = this;
     this.last = -1;
-    this.timer = setInterval(function () { self.tick(); }, 100);
+    this.timer = setInterval(function () {
+      self.tick();
+    }, 100);
   },
   stop() {
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
-    if (this.el) { this.el.remove(); this.el = null; }
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+    if (this.el) {
+      this.el.remove();
+      this.el = null;
+    }
     this.last = -1;
   },
 };

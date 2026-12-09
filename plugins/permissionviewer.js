@@ -1,6 +1,7 @@
 (function () {
   'use strict';
-  const ANON_KEY_FALLBACK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmt1cXpkZHd2dGRvanpnbWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk0ODgsImV4cCI6MjEwNzIxNTQ4OH0.kMZcUf8DgMrYFNGtMPW9SGja2m1cRdMq5WJv5XBNgCU';
+  const ANON_KEY_FALLBACK =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmt1cXpkZHd2dGRvanpnbWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk0ODgsImV4cCI6MjEwNzIxNTQ4OH0.kMZcUf8DgMrYFNGtMPW9SGja2m1cRdMq5WJv5XBNgCU';
   const SUPABASE_BASE = 'https://dnfkuqzddwvtdojzgmdm.supabase.co';
 
   const permissionsviewer = {
@@ -17,85 +18,162 @@
     userByUsername: new Map(),
 
     GROUPS: [
-      ['General', [
-        ['manage_channels', 'Manage Channels'],
-        ['manage_roles', 'Manage Roles'],
-        ['manage_emojis', 'Manage Emoji'],
-        ['manage_server', 'Manage Server'],
-        ['manage_webhooks', 'Manage Webhooks'],
-        ['create_invite', 'Create Invite'],
-        ['change_nickname', 'Change Nickname'],
-        ['manage_nicknames', 'Manage Nicknames'],
-      ]],
-      ['Membership', [
-        ['kick_members', 'Kick Members'],
-        ['ban_members', 'Ban Members'],
-        ['timeout_members', 'Timeout Members'],
-      ]],
-      ['Text', [
-        ['send_messages', 'Send Messages'],
-        ['embed_links', 'Embed Links'],
-        ['attach_files', 'Attach Files'],
-        ['send_voice_messages', 'Send Voice Messages'],
-        ['add_reactions', 'Add Reactions'],
-        ['use_external_emojis', 'Use External Emoji'],
-        ['create_polls', 'Create Polls'],
-        ['mention_everyone', 'Mention @everyone'],
-        ['manage_messages', 'Manage Messages'],
-        ['read_history', 'Read Message History'],
-      ]],
-      ['Voice', [
-        ['connect', 'Connect'],
-        ['speak', 'Speak'],
-        ['mute_members', 'Mute Members'],
-        ['move_members', 'Move Members'],
-      ]],
+      [
+        'General',
+        [
+          ['manage_channels', 'Manage Channels'],
+          ['manage_roles', 'Manage Roles'],
+          ['manage_emojis', 'Manage Emoji'],
+          ['manage_server', 'Manage Server'],
+          ['manage_webhooks', 'Manage Webhooks'],
+          ['create_invite', 'Create Invite'],
+          ['change_nickname', 'Change Nickname'],
+          ['manage_nicknames', 'Manage Nicknames'],
+        ],
+      ],
+      [
+        'Membership',
+        [
+          ['kick_members', 'Kick Members'],
+          ['ban_members', 'Ban Members'],
+          ['timeout_members', 'Timeout Members'],
+        ],
+      ],
+      [
+        'Text',
+        [
+          ['send_messages', 'Send Messages'],
+          ['embed_links', 'Embed Links'],
+          ['attach_files', 'Attach Files'],
+          ['send_voice_messages', 'Send Voice Messages'],
+          ['add_reactions', 'Add Reactions'],
+          ['use_external_emojis', 'Use External Emoji'],
+          ['create_polls', 'Create Polls'],
+          ['mention_everyone', 'Mention @everyone'],
+          ['manage_messages', 'Manage Messages'],
+          ['read_history', 'Read Message History'],
+        ],
+      ],
+      [
+        'Voice',
+        [
+          ['connect', 'Connect'],
+          ['speak', 'Speak'],
+          ['mute_members', 'Mute Members'],
+          ['move_members', 'Move Members'],
+        ],
+      ],
     ],
 
-    DANGER: new Set(['kick_members', 'ban_members', 'timeout_members', 'manage_server', 'manage_roles', 'administrator']),
-    IMPLIED_BY_MANAGE_SERVER: ['manage_server', 'manage_channels', 'manage_roles', 'manage_emojis', 'kick_members', 'ban_members', 'timeout_members', 'manage_nicknames', 'manage_messages', 'mention_everyone', 'mute_members', 'move_members'],
-    IMPLIED_BY_MANAGE_MESSAGES: ['manage_messages', 'timeout_members', 'manage_nicknames', 'mention_everyone', 'mute_members'],
-    EVERYONE_DEFAULTS: ['send_messages', 'add_reactions', 'attach_files', 'embed_links', 'use_external_emojis', 'create_invite', 'change_nickname', 'connect', 'speak', 'create_polls', 'read_history', 'send_voice_messages'],
-    
+    DANGER: new Set([
+      'kick_members',
+      'ban_members',
+      'timeout_members',
+      'manage_server',
+      'manage_roles',
+      'administrator',
+    ]),
+    IMPLIED_BY_MANAGE_SERVER: [
+      'manage_server',
+      'manage_channels',
+      'manage_roles',
+      'manage_emojis',
+      'kick_members',
+      'ban_members',
+      'timeout_members',
+      'manage_nicknames',
+      'manage_messages',
+      'mention_everyone',
+      'mute_members',
+      'move_members',
+    ],
+    IMPLIED_BY_MANAGE_MESSAGES: [
+      'manage_messages',
+      'timeout_members',
+      'manage_nicknames',
+      'mention_everyone',
+      'mute_members',
+    ],
+    EVERYONE_DEFAULTS: [
+      'send_messages',
+      'add_reactions',
+      'attach_files',
+      'embed_links',
+      'use_external_emojis',
+      'create_invite',
+      'change_nickname',
+      'connect',
+      'speak',
+      'create_polls',
+      'read_history',
+      'send_voice_messages',
+    ],
+
     ALL_KEYS: [
-      'manage_channels', 'manage_roles', 'manage_emojis', 'manage_server', 'manage_webhooks',
-      'create_invite', 'change_nickname', 'manage_nicknames',
-      'kick_members', 'ban_members', 'timeout_members',
-      'send_messages', 'embed_links', 'attach_files', 'send_voice_messages',
-      'add_reactions', 'use_external_emojis', 'create_polls', 'mention_everyone',
-      'manage_messages', 'read_history',
-      'connect', 'speak', 'mute_members', 'move_members',
+      'manage_channels',
+      'manage_roles',
+      'manage_emojis',
+      'manage_server',
+      'manage_webhooks',
+      'create_invite',
+      'change_nickname',
+      'manage_nicknames',
+      'kick_members',
+      'ban_members',
+      'timeout_members',
+      'send_messages',
+      'embed_links',
+      'attach_files',
+      'send_voice_messages',
+      'add_reactions',
+      'use_external_emojis',
+      'create_polls',
+      'mention_everyone',
+      'manage_messages',
+      'read_history',
+      'connect',
+      'speak',
+      'mute_members',
+      'move_members',
     ],
 
     roleHas(role, key) {
-      return !!(role.perms && role.perms.administrator) ||
+      return (
+        !!(role.perms && role.perms.administrator) ||
         !!(role.manage_server && this.IMPLIED_BY_MANAGE_SERVER.includes(key)) ||
         !!(role.manage_messages && this.IMPLIED_BY_MANAGE_MESSAGES.includes(key)) ||
-        !!(role.perms && role.perms[key]);
+        !!(role.perms && role.perms[key])
+      );
     },
 
     effective(server, roles, memberRoleIds, userId) {
       const owner = !!(server && server.owner_id === userId);
-      const myRoles = (roles || []).filter((r) => memberRoleIds.includes(r.id) && (!r.auto || r.auto === 'none'));
+      const myRoles = (roles || []).filter(
+        (r) => memberRoleIds.includes(r.id) && (!r.auto || r.auto === 'none'),
+      );
       const admin = myRoles.some((r) => r.perms && r.perms.administrator);
       const perms = new Set();
       if (owner || admin) {
         this.ALL_KEYS.forEach((k) => perms.add(k));
       } else {
         for (const k of this.ALL_KEYS) if (myRoles.some((r) => this.roleHas(r, k))) perms.add(k);
-        const everyonePerms = server && server.everyone_perms && typeof server.everyone_perms === 'object' ? server.everyone_perms : null;
-        for (const k of this.EVERYONE_DEFAULTS) if (!everyonePerms || everyonePerms[k] !== false) perms.add(k);
+        const everyonePerms =
+          server && server.everyone_perms && typeof server.everyone_perms === 'object'
+            ? server.everyone_perms
+            : null;
+        for (const k of this.EVERYONE_DEFAULTS)
+          if (!everyonePerms || everyonePerms[k] !== false) perms.add(k);
       }
       return { owner, admin, perms, roles: myRoles };
     },
 
     getToken() {
       if (window.requestToken) return window.requestToken;
-      
+
       try {
-        let s = localStorage.getItem("yp:1n00fw");
-        const K = "yapper·v1";
-        
+        let s = localStorage.getItem('yp:1n00fw');
+        const K = 'yapper·v1';
+
         if (s != null) {
           try {
             let r = decodeURIComponent(escape(atob(s.split('').reverse().join(''))));
@@ -108,14 +186,14 @@
             s = '';
           }
         } else {
-          s = localStorage.getItem("sb-dnfkuqzddwvtdojzgmdm-auth-token");
+          s = localStorage.getItem('sb-dnfkuqzddwvtdojzgmdm-auth-token');
         }
 
         if (!s) return null;
 
         let parsed = JSON.parse(s);
         if (typeof parsed === 'string') parsed = JSON.parse(parsed);
-        
+
         return parsed.access_token || (parsed.currentSession && parsed.currentSession.access_token);
       } catch (e) {
         return null;
@@ -134,29 +212,47 @@
       });
       if (!res.ok) {
         let body = '';
-        try { body = await res.text(); } catch (_) {}
+        try {
+          body = await res.text();
+        } catch (_) {}
         throw new Error('HTTP ' + res.status + (body ? ': ' + body.slice(0, 120) : ''));
       }
       return res.json();
     },
 
     async getServer(serverId) {
-      const rows = await this.fetchJson('/rest/v1/servers?id=eq.' + encodeURIComponent(serverId) + '&select=*&limit=1');
+      const rows = await this.fetchJson(
+        '/rest/v1/servers?id=eq.' + encodeURIComponent(serverId) + '&select=*&limit=1',
+      );
       return Array.isArray(rows) ? rows[0] || null : null;
     },
 
     async getRoles(serverId) {
-      const rows = await this.fetchJson('/rest/v1/roles?server_id=eq.' + encodeURIComponent(serverId) + '&select=*&order=position.asc');
+      const rows = await this.fetchJson(
+        '/rest/v1/roles?server_id=eq.' +
+          encodeURIComponent(serverId) +
+          '&select=*&order=position.asc',
+      );
       return Array.isArray(rows) ? rows : [];
     },
 
     async getMemberRoles(serverId, userId) {
-      const rows = await this.fetchJson('/rest/v1/member_roles?server_id=eq.' + encodeURIComponent(serverId) + '&user_id=eq.' + encodeURIComponent(userId) + '&select=role_id');
+      const rows = await this.fetchJson(
+        '/rest/v1/member_roles?server_id=eq.' +
+          encodeURIComponent(serverId) +
+          '&user_id=eq.' +
+          encodeURIComponent(userId) +
+          '&select=role_id',
+      );
       return Array.isArray(rows) ? rows.map((r) => r.role_id) : [];
     },
 
     async getProfile(userId) {
-      const rows = await this.fetchJson('/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=id,username,display_name,avatar_path&limit=1');
+      const rows = await this.fetchJson(
+        '/rest/v1/profiles?id=eq.' +
+          encodeURIComponent(userId) +
+          '&select=id,username,display_name,avatar_path&limit=1',
+      );
       return Array.isArray(rows) ? rows[0] || null : null;
     },
 
@@ -164,7 +260,11 @@
       if (!username) return null;
       const key = String(username).toLowerCase();
       if (this.userByUsername.has(key)) return this.userByUsername.get(key);
-      const rows = await this.fetchJson('/rest/v1/profiles?username=eq.' + encodeURIComponent(username) + '&select=id,username,display_name&limit=1');
+      const rows = await this.fetchJson(
+        '/rest/v1/profiles?username=eq.' +
+          encodeURIComponent(username) +
+          '&select=id,username,display_name&limit=1',
+      );
       const hit = Array.isArray(rows) ? rows[0] || null : null;
       if (hit) this.userByUsername.set(key, hit);
       return hit;
@@ -174,7 +274,13 @@
       const key = serverId + ':' + userId;
       const cached = this.memberCache.get(key);
       if (cached && Date.now() - cached.at < 60000) return cached.value;
-      const rows = await this.fetchJson('/rest/v1/server_members?server_id=eq.' + encodeURIComponent(serverId) + '&user_id=eq.' + encodeURIComponent(userId) + '&select=user_id&limit=1');
+      const rows = await this.fetchJson(
+        '/rest/v1/server_members?server_id=eq.' +
+          encodeURIComponent(serverId) +
+          '&user_id=eq.' +
+          encodeURIComponent(userId) +
+          '&select=user_id&limit=1',
+      );
       const value = Array.isArray(rows) && rows.length > 0;
       this.memberCache.set(key, { value, at: Date.now() });
       return value;
@@ -183,7 +289,10 @@
     async getServerData(serverId) {
       const cached = this.cache.get(serverId);
       if (cached && Date.now() - cached.at < 60000) return cached;
-      const [server, roles] = await Promise.all([this.getServer(serverId), this.getRoles(serverId)]);
+      const [server, roles] = await Promise.all([
+        this.getServer(serverId),
+        this.getRoles(serverId),
+      ]);
       if (!server) throw new Error('Could not load that server.');
       const data = { server, roles, at: Date.now() };
       this.cache.set(serverId, data);
@@ -204,10 +313,14 @@
       const child = card.querySelector('[data-user-id], [data-userid]');
       if (child) return child.getAttribute('data-user-id') || child.getAttribute('data-userid');
       for (const img of card.querySelectorAll('img')) {
-        const m = (img.src || '').match(/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i);
+        const m = (img.src || '').match(
+          /([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i,
+        );
         if (m) return m[1];
       }
-      const unameEl = card.querySelector('.pc2-username, .pc2-handle, .pc2-user-tag, [class*="username"]');
+      const unameEl = card.querySelector(
+        '.pc2-username, .pc2-handle, .pc2-user-tag, [class*="username"]',
+      );
       if (unameEl) {
         const text = (unameEl.textContent || '').trim().replace(/^@/, '').split(/\s/)[0];
         if (text && /^[a-z0-9_.]+$/i.test(text)) return { username: text };
@@ -245,29 +358,34 @@
         overlay.remove();
         document.removeEventListener('keydown', onKey, true);
       };
-      const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          close();
+        }
+      };
       const card = document.createElement('div');
       card.className = 'yp-pv-card';
       card.setAttribute('role', 'dialog');
       card.setAttribute('aria-modal', 'true');
       card.setAttribute('aria-label', title);
-      
+
       const head = document.createElement('div');
       head.className = 'yp-pv-head';
       const h2 = document.createElement('h2');
       h2.textContent = title;
       head.appendChild(h2);
-      
+
       const subtitleEl = document.createElement('p');
       subtitleEl.textContent = subtitle || '';
       head.appendChild(subtitleEl);
-      
+
       const body = document.createElement('div');
       body.className = 'yp-pv-body';
       if (typeof content === 'string') body.innerHTML = content;
       else if (Array.isArray(content)) content.forEach((c) => body.appendChild(c));
       else if (content) body.appendChild(content);
-      
+
       const foot = document.createElement('div');
       foot.className = 'yp-pv-foot';
       const closeBtn = document.createElement('button');
@@ -276,24 +394,30 @@
       closeBtn.textContent = 'Close';
       closeBtn.addEventListener('click', close);
       foot.appendChild(closeBtn);
-      
+
       card.appendChild(head);
       card.appendChild(body);
       card.appendChild(foot);
-      
+
       const overlay = document.createElement('div');
       overlay.className = 'yp-pv-overlay';
-      overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) close();
+      });
       overlay.addEventListener('pointerdown', (e) => e.stopPropagation());
       overlay.appendChild(card);
       document.body.appendChild(overlay);
       document.addEventListener('keydown', onKey, true);
-      
+
       return { overlay, card, body, head, h2, subtitleEl, close };
     },
 
     async openMember(serverId, userId) {
-      const ref = this.showModal('Permissions', 'Loading...', '<div class="yp-pv-hint">Loading permissions...</div>');
+      const ref = this.showModal(
+        'Permissions',
+        'Loading...',
+        '<div class="yp-pv-hint">Loading permissions...</div>',
+      );
       try {
         const [serverData, memberRoleIds, profile] = await Promise.all([
           this.getServerData(serverId),
@@ -301,10 +425,17 @@
           this.getProfile(userId),
         ]);
         const eff = this.effective(serverData.server, serverData.roles, memberRoleIds, userId);
-        const name = profile ? (profile.display_name || profile.username || 'Unknown') : 'Unknown user';
+        const name = profile
+          ? profile.display_name || profile.username || 'Unknown'
+          : 'Unknown user';
         ref.h2.textContent = 'Permissions of ' + name;
-        ref.subtitleEl.textContent = serverData.server.name +
-          (eff.owner ? ' · server owner (everything)' : eff.admin ? ' · administrator (everything)' : '');
+        ref.subtitleEl.textContent =
+          serverData.server.name +
+          (eff.owner
+            ? ' · server owner (everything)'
+            : eff.admin
+              ? ' · administrator (everything)'
+              : '');
         ref.body.innerHTML = '';
 
         const rolesH = document.createElement('div');
@@ -345,16 +476,26 @@
     },
 
     async openServer(serverId) {
-      const ref = this.showModal('Roles and permissions', 'Loading...', '<div class="yp-pv-hint">Loading roles...</div>');
+      const ref = this.showModal(
+        'Roles and permissions',
+        'Loading...',
+        '<div class="yp-pv-hint">Loading roles...</div>',
+      );
       try {
         const serverData = await this.getServerData(serverId);
         ref.h2.textContent = 'Roles and permissions';
         ref.subtitleEl.textContent = serverData.server.name;
         ref.body.innerHTML = '';
-        const labelOf = (k) => (this.GROUPS.flatMap(([, l]) => l).find(([x]) => x === k) || [k, k])[1];
+        const labelOf = (k) =>
+          (this.GROUPS.flatMap(([, l]) => l).find(([x]) => x === k) || [k, k])[1];
 
-        const everyonePerms = serverData.server.everyone_perms && typeof serverData.server.everyone_perms === 'object' ? serverData.server.everyone_perms : null;
-        const everyoneKeys = this.EVERYONE_DEFAULTS.filter((k) => !everyonePerms || everyonePerms[k] !== false);
+        const everyonePerms =
+          serverData.server.everyone_perms && typeof serverData.server.everyone_perms === 'object'
+            ? serverData.server.everyone_perms
+            : null;
+        const everyoneKeys = this.EVERYONE_DEFAULTS.filter(
+          (k) => !everyonePerms || everyonePerms[k] !== false,
+        );
 
         const everyoneH = document.createElement('div');
         everyoneH.className = 'yp-pv-section';
@@ -441,32 +582,40 @@
         }
         const ident = this.identifyProfileUser(card);
         if (!ident) continue;
-        
+
         let userId = typeof ident === 'string' ? ident : ident.userId;
         if (!userId && ident.username) {
           try {
             const profile = await this.getUserByUsername(ident.username);
             if (!profile) continue;
             userId = profile.id;
-          } catch (_) { continue; }
+          } catch (_) {
+            continue;
+          }
         }
-        
+
         if (!userId) continue;
         let member;
-        try { member = await this.isMember(serverId, userId); }
-        catch (_) { continue; }
+        try {
+          member = await this.isMember(serverId, userId);
+        } catch (_) {
+          continue;
+        }
         if (!member) {
           const old = head.querySelector('.yp-pv-btn');
           if (old) old.remove();
           continue;
         }
-        
+
         const existing = head.querySelector('.yp-pv-btn');
-        if (existing &&
-            existing.getAttribute('data-user-id') === userId &&
-            existing.getAttribute('data-server-id') === serverId) continue;
+        if (
+          existing &&
+          existing.getAttribute('data-user-id') === userId &&
+          existing.getAttribute('data-server-id') === serverId
+        )
+          continue;
         if (existing) existing.remove();
-        
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'yp-pv-btn';
@@ -558,10 +707,22 @@
     },
 
     stop() {
-      if (this.scanTimer) { clearTimeout(this.scanTimer); this.scanTimer = null; }
-      if (this.periodicScan) { clearInterval(this.periodicScan); this.periodicScan = null; }
-      if (this.observer) { this.observer.disconnect(); this.observer = null; }
-      if (this.cssElement) { this.cssElement.remove(); this.cssElement = null; }
+      if (this.scanTimer) {
+        clearTimeout(this.scanTimer);
+        this.scanTimer = null;
+      }
+      if (this.periodicScan) {
+        clearInterval(this.periodicScan);
+        this.periodicScan = null;
+      }
+      if (this.observer) {
+        this.observer.disconnect();
+        this.observer = null;
+      }
+      if (this.cssElement) {
+        this.cssElement.remove();
+        this.cssElement = null;
+      }
       document.querySelectorAll('.yp-pv-btn, .yp-pv-server-item').forEach((n) => n.remove());
       document.querySelectorAll('.yp-pv-overlay').forEach((n) => n.remove());
       this.cache.clear();

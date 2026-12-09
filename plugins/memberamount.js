@@ -1,12 +1,19 @@
 (function () {
   'use strict';
 
-  var anon_key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmt1cXpkZHd2dGRvanpnbWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk0ODgsImV4cCI6MjEwNzIxNTQ4OH0.kMZcUf8DgMrYFNGtMPW9SGja2m1cRdMq5WJv5XBNgCU';
+  var anon_key =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmt1cXpkZHd2dGRvanpnbWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk0ODgsImV4cCI6MjEwNzIxNTQ4OH0.kMZcUf8DgMrYFNGtMPW9SGja2m1cRdMq5WJv5XBNgCU';
   var base_url = 'https://dnfkuqzddwvtdojzgmdm.supabase.co';
   var cache_ms = 30000;
   var page_size = 1000;
   var server_cache_limit = 32;
-  var member_selectors = ['.side-panel-body', '.members-panel', '.member-list', '.chat-members', '.members-sidebar'];
+  var member_selectors = [
+    '.side-panel-body',
+    '.members-panel',
+    '.member-list',
+    '.chat-members',
+    '.members-sidebar',
+  ];
   var row_selectors = ['.pick-row', '.member-row', '.member', '[data-member-id]'];
 
   function get_token() {
@@ -32,7 +39,11 @@
   }
 
   function active_server() {
-    var sels = ['.rail-item.active', '.rail-item[aria-current="page"]', 'nav.rail button.rail-item.active'];
+    var sels = [
+      '.rail-item.active',
+      '.rail-item[aria-current="page"]',
+      'nav.rail button.rail-item.active',
+    ];
     for (var i = 0; i < sels.length; i++) {
       var el = document.querySelector(sels[i]);
       if (!el) continue;
@@ -47,15 +58,19 @@
       if (title && title !== 'Direct messages') {
         var servers = document.querySelectorAll('nav.rail button.rail-item[data-server]');
         for (var j = 0; j < servers.length; j++) {
-          if (servers[j].getAttribute('title') === title ||
-              servers[j].getAttribute('aria-label') === title) {
+          if (
+            servers[j].getAttribute('title') === title ||
+            servers[j].getAttribute('aria-label') === title
+          ) {
             return servers[j].getAttribute('data-server');
           }
         }
       }
     }
 
-    var m = location.href.match(/\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
+    var m = location.href.match(
+      /\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i,
+    );
     return m ? m[1] : null;
   }
 
@@ -67,10 +82,12 @@
     while (true) {
       var headers = {
         apikey: get_anon(),
-        Authorization: 'Bearer ' + token
+        Authorization: 'Bearer ' + token,
       };
       if (offset === 0) headers.Prefer = 'count=exact';
-      var res = await fetch(base_url + path + '&limit=' + page_size + '&offset=' + offset, { headers });
+      var res = await fetch(base_url + path + '&limit=' + page_size + '&offset=' + offset, {
+        headers,
+      });
       if (!res.ok) throw new Error('HTTP ' + res.status);
 
       if (offset === 0) {
@@ -131,9 +148,14 @@
       if (cache.online && Date.now() < cache.online.expires) return cache.online.promise;
 
       var snapshot = { expires: Infinity };
-      snapshot.promise = fetch_user_ids('/rest/v1/who_online?select=user_id&order=user_id.asc', cache.token)
+      snapshot.promise = fetch_user_ids(
+        '/rest/v1/who_online?select=user_id&order=user_id.asc',
+        cache.token,
+      )
         .catch(() => null)
-        .finally(() => { snapshot.expires = Date.now() + cache_ms; });
+        .finally(() => {
+          snapshot.expires = Date.now() + cache_ms;
+        });
       cache.online = snapshot;
       return snapshot.promise;
     },
@@ -141,7 +163,9 @@
     async get_counts(server_id) {
       var token = get_token();
       if (this.auth_cache?.token !== token) {
-        this.auth_cache = token ? { token: token, counts: new Map(), inflight: new Map(), online: null } : null;
+        this.auth_cache = token
+          ? { token: token, counts: new Map(), inflight: new Map(), online: null }
+          : null;
       }
       var cache = this.auth_cache;
       if (!cache) return null;
@@ -154,9 +178,13 @@
       var request = (async () => {
         try {
           var [member_ids, online_ids] = await Promise.all([
-            fetch_user_ids('/rest/v1/server_members?server_id=eq.' +
-              encodeURIComponent(server_id) + '&select=user_id&order=user_id.asc', token),
-            this.get_online_ids(cache)
+            fetch_user_ids(
+              '/rest/v1/server_members?server_id=eq.' +
+                encodeURIComponent(server_id) +
+                '&select=user_id&order=user_id.asc',
+              token,
+            ),
+            this.get_online_ids(cache),
           ]);
 
           var online = null;
@@ -170,7 +198,8 @@
           var result = { total: member_ids.size, online: online, at: Date.now() };
           cache.counts.delete(server_id);
           cache.counts.set(server_id, result);
-          if (cache.counts.size > server_cache_limit) cache.counts.delete(cache.counts.keys().next().value);
+          if (cache.counts.size > server_cache_limit)
+            cache.counts.delete(cache.counts.keys().next().value);
           return result;
         } catch (err) {
           console.warn('[MemberCount] fetch failed', err.message);
@@ -276,9 +305,9 @@
       var self = this;
       this.inject_css();
 
-      this.observer = new MutationObserver(function() {
+      this.observer = new MutationObserver(function () {
         if (self.refresh_frame !== null) return;
-        self.refresh_frame = requestAnimationFrame(function() {
+        self.refresh_frame = requestAnimationFrame(function () {
           self.refresh_frame = null;
           self.refresh();
         });
@@ -286,10 +315,10 @@
 
       this.observer.observe(document.body, {
         childList: true,
-        subtree: true
+        subtree: true,
       });
 
-      this.timer = setInterval(function() {
+      this.timer = setInterval(function () {
         self.refresh();
       }, 8000);
 
@@ -313,7 +342,7 @@
         this.css_el = null;
       }
 
-      document.querySelectorAll('.yp-mc-row').forEach(function(n) {
+      document.querySelectorAll('.yp-mc-row').forEach(function (n) {
         n.remove();
       });
 

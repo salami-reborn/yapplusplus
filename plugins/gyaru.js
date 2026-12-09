@@ -1,10 +1,12 @@
 if (!window.__gyaruInstalled) {
   window.__gyaruInstalled = true;
-  const emojis = ['💖','💅','✨','😭','🎀','💗','🌸'];
+  const emojis = ['💖', '💅', '✨', '😭', '🎀', '💗', '🌸'];
   let lastEmoji = null;
   function pick() {
     let e;
-    do { e = emojis[Math.floor(Math.random() * emojis.length)]; } while (e === lastEmoji);
+    do {
+      e = emojis[Math.floor(Math.random() * emojis.length)];
+    } while (e === lastEmoji);
     lastEmoji = e;
     return e;
   }
@@ -13,7 +15,7 @@ if (!window.__gyaruInstalled) {
     name: 'Gyaru',
     description: 'Makes you very very slayy (just puts girlie emojis inbetween your messages)',
     start() {
-      window.PluginHost.addFetchTransformer('gyaru', function(content) {
+      window.PluginHost.addFetchTransformer('gyaru', function (content) {
         const words = content.trim().split(/\s+/).filter(Boolean);
         if (!words.length) return content;
         const parts = [];
@@ -27,6 +29,6 @@ if (!window.__gyaruInstalled) {
     },
     stop() {
       window.PluginHost.removeFetchTransformer('gyaru');
-    }
+    },
   });
 }

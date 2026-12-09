@@ -7,7 +7,15 @@ const filenamedisguiser = {
   origFetch: null,
   _fetchPatched: false,
 
-  DEFAULT_TYPES: ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf'],
+  DEFAULT_TYPES: [
+    'image/png',
+    'image/jpeg',
+    'image/gif',
+    'image/webp',
+    'video/mp4',
+    'video/webm',
+    'application/pdf',
+  ],
 
   getEnabledTypes() {
     try {
@@ -18,7 +26,9 @@ const filenamedisguiser = {
   },
 
   setEnabledTypes(arr) {
-    try { localStorage.setItem('yapplus.filenamedisguiser.types', JSON.stringify(arr)); } catch (e) {}
+    try {
+      localStorage.setItem('yapplus.filenamedisguiser.types', JSON.stringify(arr));
+    } catch (e) {}
   },
 
   randomName(ext) {
@@ -30,11 +40,19 @@ const filenamedisguiser = {
 
   extFor(mime) {
     const map = {
-      'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif',
-      'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm',
-      'video/quicktime': 'mov', 'application/pdf': 'pdf',
-      'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav',
-      'audio/mp4': 'm4a', 'text/plain': 'txt',
+      'image/png': 'png',
+      'image/jpeg': 'jpg',
+      'image/gif': 'gif',
+      'image/webp': 'webp',
+      'video/mp4': 'mp4',
+      'video/webm': 'webm',
+      'video/quicktime': 'mov',
+      'application/pdf': 'pdf',
+      'audio/mpeg': 'mp3',
+      'audio/ogg': 'ogg',
+      'audio/wav': 'wav',
+      'audio/mp4': 'm4a',
+      'text/plain': 'txt',
     };
     return map[mime] || null;
   },
@@ -42,7 +60,8 @@ const filenamedisguiser = {
   disguiseFile(file) {
     const types = this.getEnabledTypes();
     if (!types.includes(file.type)) return file;
-    const ext = this.extFor(file.type) || (file.name.includes('.') ? file.name.split('.').pop() : null);
+    const ext =
+      this.extFor(file.type) || (file.name.includes('.') ? file.name.split('.').pop() : null);
     const newName = this.randomName(ext);
     return new File([file], newName, { type: file.type, lastModified: Date.now() });
   },
@@ -71,7 +90,9 @@ const filenamedisguiser = {
     const origXhrSend = this.origXhrSend;
     XMLHttpRequest.prototype.send = function (body) {
       if (body instanceof FormData && !body._ypp_patched) {
-        try { body = self.patchFormData(body); } catch (e) {}
+        try {
+          body = self.patchFormData(body);
+        } catch (e) {}
       }
       return origXhrSend.call(this, body);
     };
@@ -80,7 +101,9 @@ const filenamedisguiser = {
     const origFetch = this.origFetch;
     window.fetch = function (input, init) {
       if (init && init.body instanceof FormData && !init.body._ypp_patched) {
-        try { init = Object.assign({}, init, { body: self.patchFormData(init.body) }); } catch (e) {}
+        try {
+          init = Object.assign({}, init, { body: self.patchFormData(init.body) });
+        } catch (e) {}
       }
       return origFetch.call(this, input, init);
     };
@@ -90,8 +113,14 @@ const filenamedisguiser = {
   },
 
   stop() {
-    if (this.origXhrSend) { XMLHttpRequest.prototype.send = this.origXhrSend; this.origXhrSend = null; }
-    if (this.origFetch) { window.fetch = this.origFetch; this.origFetch = null; }
+    if (this.origXhrSend) {
+      XMLHttpRequest.prototype.send = this.origXhrSend;
+      this.origXhrSend = null;
+    }
+    if (this.origFetch) {
+      window.fetch = this.origFetch;
+      this.origFetch = null;
+    }
     this._fetchPatched = false;
     console.log('[FilenameDisguiser] disarmed');
   },

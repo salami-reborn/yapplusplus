@@ -36,9 +36,11 @@
       button.disabled = true;
       button.textContent = 'Loading plugin..';
       try {
-        if (!window.PluginHost ||
-            typeof window.PluginHost.register !== 'function' ||
-            typeof window.PluginHost.all !== 'function') {
+        if (
+          !window.PluginHost ||
+          typeof window.PluginHost.register !== 'function' ||
+          typeof window.PluginHost.all !== 'function'
+        ) {
           throw new Error('PluginHost API is unavailable.');
         }
         const previousPlugins = new Set(window.PluginHost.all());
@@ -48,14 +50,10 @@
         (document.head || document.documentElement).appendChild(script);
         script.remove();
 
-        const registered = window.PluginHost.all().find(plugin =>
-          !previousPlugins.has(plugin)
-        );
+        const registered = window.PluginHost.all().find((plugin) => !previousPlugins.has(plugin));
 
         if (!registered) {
-          throw new Error(
-            'The plugin is likely broken. please ask for a working one.'
-          );
+          throw new Error('The plugin is likely broken. please ask for a working one.');
         }
 
         if (typeof window.PluginHost.setEnabled === 'function') {

@@ -1,14 +1,15 @@
 const quickmention = {
   id: 'quickmention',
   name: 'Quick Mention',
-  description: 'Are you tired of typing your friends username every time you want to mention them? well, this adds a lil @ button so its easier!',
+  description:
+    'Are you tired of typing your friends username every time you want to mention them? well, this adds a lil @ button so its easier!',
   observer: null,
   styleEl: null,
   svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>`,
 
   start() {
     if (this.observer) return;
-    
+
     if (!document.getElementById('yp-qm-css')) {
       this.styleEl = document.createElement('style');
       this.styleEl.id = 'yp-qm-css';
@@ -35,12 +36,12 @@ const quickmention = {
     }
 
     const self = this;
-    
+
     this.scan = () => {
-      document.querySelectorAll('.msg[data-message-id]').forEach(msg => {
+      document.querySelectorAll('.msg[data-message-id]').forEach((msg) => {
         const block = msg.closest('.msg-block');
         if (!block) return;
-        
+
         const actionsBar = block.querySelector('.msg-actions');
         if (!actionsBar || actionsBar.querySelector('.yp-quickmention-btn')) return;
 
@@ -66,8 +67,12 @@ const quickmention = {
           self.triggerMention(username, userId);
         });
 
-        const replyBtn = actionsBar.querySelector('button[title="Reply"], button[aria-label="Reply"], button[title="reply"], button[aria-label="reply"]');
-        const moreBtn = actionsBar.querySelector('button[title="More"], button[aria-label="More"], button[title="More options"], button[aria-haspopup="menu"]');
+        const replyBtn = actionsBar.querySelector(
+          'button[title="Reply"], button[aria-label="Reply"], button[title="reply"], button[aria-label="reply"]',
+        );
+        const moreBtn = actionsBar.querySelector(
+          'button[title="More"], button[aria-label="More"], button[title="More options"], button[aria-haspopup="menu"]',
+        );
 
         if (replyBtn) {
           replyBtn.after(btn);
@@ -81,26 +86,33 @@ const quickmention = {
 
     this.observer = new MutationObserver(() => self.scan());
     this.observer.observe(document.body, { childList: true, subtree: true });
-    
+
     this.scan();
   },
 
   triggerMention(username, userId) {
-    const textarea = document.querySelector('.composer textarea') || document.querySelector('.composer-box textarea') || document.querySelector('textarea.msg-input') || document.querySelector('[contenteditable="true"]');
+    const textarea =
+      document.querySelector('.composer textarea') ||
+      document.querySelector('.composer-box textarea') ||
+      document.querySelector('textarea.msg-input') ||
+      document.querySelector('[contenteditable="true"]');
     if (!textarea) return;
 
     textarea.focus();
     const mention = userId ? `<@${userId}> ` : `@${username} `;
-    
+
     if (textarea.tagName.toLowerCase() === 'textarea') {
       const start = textarea.selectionStart || textarea.value.length;
       const end = textarea.selectionEnd || textarea.value.length;
       const text = textarea.value;
       const newValue = text.substring(0, start) + mention + text.substring(end);
-      
-      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
+
+      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+        window.HTMLTextAreaElement.prototype,
+        'value',
+      ).set;
       nativeInputValueSetter.call(textarea, newValue);
-      
+
       textarea.selectionStart = textarea.selectionEnd = start + mention.length;
       textarea.dispatchEvent(new Event('input', { bubbles: true }));
     } else {
@@ -114,7 +126,9 @@ const quickmention = {
       range.setEndAfter(textNode);
       selection.removeAllRanges();
       selection.addRange(range);
-      textarea.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: mention }));
+      textarea.dispatchEvent(
+        new InputEvent('input', { bubbles: true, inputType: 'insertText', data: mention }),
+      );
     }
   },
 
@@ -127,8 +141,8 @@ const quickmention = {
       this.styleEl.remove();
       this.styleEl = null;
     }
-    document.querySelectorAll('.yp-quickmention-btn').forEach(b => b.remove());
-  }
+    document.querySelectorAll('.yp-quickmention-btn').forEach((b) => b.remove());
+  },
 };
 
 window.PluginHost.register(quickmention);

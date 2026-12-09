@@ -24,8 +24,7 @@ const signature = {
 
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
-      const isInsert = url.indexOf('/rest/v1/messages') !== -1
-                    && init && init.method === 'POST';
+      const isInsert = url.indexOf('/rest/v1/messages') !== -1 && init && init.method === 'POST';
       if (isInsert && init.body) {
         try {
           const body = JSON.parse(init.body);

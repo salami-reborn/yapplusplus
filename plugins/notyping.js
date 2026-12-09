@@ -1,9 +1,9 @@
 const notyping = {
   id: 'notyping',
   name: 'SilentTyping',
-  description: "So sigma and mysterious #alphawolf",
+  description: 'So sigma and mysterious #alphawolf',
   origSend: null,
-  
+
   start() {
     if (this.origSend) return;
     this.origSend = WebSocket.prototype.send;
@@ -12,13 +12,13 @@ const notyping = {
       try {
         if (typeof data === 'string') {
           const f = JSON.parse(data);
-          if (f && f.type === 'typing') return; 
+          if (f && f.type === 'typing') return;
         }
       } catch (e) {}
       return orig.call(this, data);
     };
   },
-  
+
   stop() {
     if (this.origSend) {
       WebSocket.prototype.send = this.origSend;

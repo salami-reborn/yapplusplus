@@ -39,7 +39,7 @@
         this.styleEl.remove();
         this.styleEl = null;
       }
-    }
+    },
   };
 
   window.customfont = customfont;

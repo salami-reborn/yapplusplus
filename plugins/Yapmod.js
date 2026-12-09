@@ -9,9 +9,12 @@
   let runtoken = 0;
 
   function queue(action) {
-    runtime = runtime.catch(() => {}).then(action).catch((error) => {
-      console.error('[Yap++ Yapmod] Client integration failed', error);
-    });
+    runtime = runtime
+      .catch(() => {})
+      .then(action)
+      .catch((error) => {
+        console.error('[Yap++ Yapmod] Client integration failed', error);
+      });
   }
 
   function api(name) {
@@ -21,10 +24,16 @@
   }
 
   function setstatus(message, color) {
-    try { localStorage.setItem(statuskey, message); } catch (e) {}
-    try { localStorage.setItem(statuscolorkey, color || '#949ba4'); } catch (e) {}
     try {
-      window.dispatchEvent(new CustomEvent('yapplus-yapmod-status', { detail: { message, color } }));
+      localStorage.setItem(statuskey, message);
+    } catch (e) {}
+    try {
+      localStorage.setItem(statuscolorkey, color || '#949ba4');
+    } catch (e) {}
+    try {
+      window.dispatchEvent(
+        new CustomEvent('yapplus-yapmod-status', { detail: { message, color } }),
+      );
     } catch (e) {}
   }
 
@@ -32,11 +41,15 @@
     if (!release || typeof release.source !== 'string' || !release.source.trim()) {
       throw new Error('The Yapmod Client release is invalid.');
     }
-    try { localStorage.setItem(bundlekey, release.source); } catch (e) {
-      throw new Error('Could not save the Yapmod Client bundle.');
+    try {
+      localStorage.setItem(bundlekey, release.source);
+    } catch (e) {
+      throw new Error('Could not save the Yapmod Client bundle.', { cause: e });
     }
     if (typeof release.filename === 'string' && typeof release.tag === 'string') {
-      try { localStorage.setItem(namekey, `${release.filename} (${release.tag})`); } catch (e) {}
+      try {
+        localStorage.setItem(namekey, `${release.filename} (${release.tag})`);
+      } catch (e) {}
     }
     return release.source;
   }
@@ -56,12 +69,16 @@
       const run = api('runYapmodClient');
       if (!run) {
         setstatus('Yapmod cannot run: the Yap++ preload is not available.', '#ff4b4b');
-        console.warn('[Yap++ Yapmod] electronAPI.runYapmodClient is unavailable; Yapmod cannot run.');
+        console.warn(
+          '[Yap++ Yapmod] electronAPI.runYapmodClient is unavailable; Yapmod cannot run.',
+        );
         return;
       }
       try {
         let cached = null;
-        try { cached = localStorage.getItem(bundlekey); } catch (e) {}
+        try {
+          cached = localStorage.getItem(bundlekey);
+        } catch (e) {}
         let source = null;
         if (api('fetchYapmodRelease')) {
           if (token !== runtoken) return;
@@ -82,7 +99,10 @@
       } catch (error) {
         if (token !== runtoken) return;
         console.error('[Yap++ Yapmod] Could not start the Yapmod Client', error);
-        setstatus(error && error.message ? error.message : 'Could not start the Yapmod Client.', '#ff4b4b');
+        setstatus(
+          error && error.message ? error.message : 'Could not start the Yapmod Client.',
+          '#ff4b4b',
+        );
         if (window.PluginHost && typeof window.PluginHost.setEnabled === 'function') {
           window.PluginHost.setEnabled(plugin, false);
         }
@@ -93,7 +113,7 @@
       const stop = api('stopYapmodClient');
       if (!stop) return;
       queue(() => stop());
-    }
+    },
   };
 
   window.PluginHost.register(plugin);
