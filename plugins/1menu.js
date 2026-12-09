@@ -241,6 +241,11 @@ const aboutpanelid = 'yapplus-about-panel';
         row.className = 'yp-plugin-row';
         const info = document.createElement('div');
         info.innerHTML = `<div class="yp-plugin-name">${plugin.name}</div><div class="yp-plugin-desc">${plugin.description || ''}</div>`;
+        const status = window.PluginHost.getStatus ? window.PluginHost.getStatus(plugin) : { state: window.PluginHost.isEnabled(plugin) ? 'enabled' : 'disabled' };
+        const statusline = document.createElement('div');
+        statusline.style.cssText = 'font-size:11px;color:#949ba4;margin-top:3px;';
+        statusline.textContent = status.error ? `${status.state}: ${status.error}` : status.state;
+        info.appendChild(statusline);
         const actions = document.createElement('div');
         actions.className = 'yp-row-actions';
         if (PLUGIN_SETTINGS[plugin.id]) {
@@ -262,6 +267,13 @@ const aboutpanelid = 'yapplus-about-panel';
         label.appendChild(slider);
         input.addEventListener('change', () => { window.PluginHost.setEnabled(plugin, input.checked); });
         actions.appendChild(label);
+        if (status.state === 'error') {
+          const retry = document.createElement('button');
+          retry.className = 'yp-btn yp-btn-gray';
+          retry.textContent = 'Retry';
+          retry.addEventListener('click', () => window.PluginHost.restart(plugin));
+          actions.appendChild(retry);
+        }
         row.appendChild(info);
         row.appendChild(actions);
         list.appendChild(row);

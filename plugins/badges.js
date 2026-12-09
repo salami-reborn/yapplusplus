@@ -469,10 +469,6 @@
         },
     };
 
-    try {
-        staffbadge.start();
-    } catch (e) {
-        console.error("[Libyapcore] [E]> [StaffBadge]>", e);
-    }
+    window.PluginHost.register(staffbadge, { enabledByDefault: true });
 
 })();
