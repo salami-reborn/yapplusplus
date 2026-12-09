@@ -31,7 +31,7 @@
   var messagelogger = {
     id: 'messagelogger',
     name: 'Message Logger',
-    description: 'Oh you thought you edited that.. I CAN STILL SEE IT YOU FOOL!',
+    description: `Oh you thought you edited that.. I CAN STILL SEE IT YOU FOOL! (can't log deletes anymore since Antic wasn't a big fan of that T-T) `,
     css_el: null,
     saved_messages: new Map(),
     edited_history: new Map(),

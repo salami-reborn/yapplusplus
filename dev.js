@@ -1,6 +1,4 @@
 const { spawn } = require('child_process');
-
-/** Launch Electron Forge with checked-out files in local development mode. */
 const isWindows = process.platform === 'win32';
 const forge = isWindows ? 'electron-forge.cmd' : 'electron-forge';
 const args = ['start'];
