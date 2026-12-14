@@ -69,7 +69,7 @@
     'assets/yppIcon.png', 'assets/yapjsbadge.png'
   ];
 
-  /** Show a short-lived status message while syncing the web fallback. */
+  /** show a brief status message */
   function note(msg, bad) {
     try {
       const t = document.createElement('div');
@@ -83,7 +83,7 @@
     } catch (e) {}
   }
 
-  /** Read the persisted cache, returning an empty object if storage is invalid. */
+  /** read cached data from localStorage */
   function readsaved() {
     try {
       return JSON.parse(localStorage.getItem(cachekey) || '{}') || {};
@@ -91,7 +91,7 @@
       return {};
     }
   }
-  /** Persist downloaded sources and manifest metadata in localStorage. */
+  /** save cache to localStorage */
   function persist() {
     try {
       localStorage.setItem(cachekey, JSON.stringify({
@@ -102,7 +102,7 @@
       }));
     } catch (e) {}
   }
-  /** @returns {Promise<Record<string, string>|null>} Latest file hash manifest. */
+  /** @returns Promise<Record<string string>|null> Latest file hash manifest */
   async function fetchManifest() {
     try {
       const r = await fetch(rawbase + 'manifest.json' + '?t=' + Date.now());
@@ -111,7 +111,7 @@
     } catch (e) { return null; }
   }
 
-  /** Resolve the manifest into paths, falling back to the built-in file list. */
+  /** get paths from manifest or fallback list */
   async function gettree() {
     const manifest = await fetchManifest();
     if (manifest && typeof manifest === 'object' && Object.keys(manifest).length > 0) {
@@ -157,12 +157,12 @@
     return text;
   }
 
-  /** Infer a content type from a resource path. */
+  /** guess mime type from path */
   function mimefor(path) {
     return mimes[path.split('.').pop().toLowerCase()] || 'application/octet-stream';
   }
   /** Convert a Blob to its data URL representation.
-   * @param {Blob} blob Resource bytes.
+   * @param {Blob} blob resource bytes
    * @returns {Promise<string>}
    */
   function todataurl(blob) {
@@ -187,14 +187,14 @@
     return url;
   }
 
-  /** Case-insensitive lexical ordering for resource names. */
+  /** sort resource names */
   function byname(a, b) {
     const x = a.toLowerCase();
     const y = b.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   }
 
-  /** Execute a plugin bundle, falling back to script injection for CSP errors. */
+  /** run plugin code with script tag fallback */
   function runcode(code) {
     try {
       (0, eval)(code);
@@ -207,7 +207,7 @@
     }
   }
 
-  /** Tear down injected plugins, styles, globals, and registered cleanups. */
+  /** remove injected plugins and styles */
   function unload() {
     const host = window.PluginHost;
     (window.__yapplusteardowns || []).splice(0).forEach((fn) => {
@@ -244,7 +244,7 @@
     window.__yapplusweb = false;
   }
   /**
-   * Fetch changed runtime resources and prune cached entries removed upstream.
+   * sync updated files and remove deleted ones
    * @returns {Promise<{success: boolean, updated?: number, failed?: string[], error?: string}>}
    */
   async function doUpdate() {

@@ -41,6 +41,10 @@ Please adhere to this project's `code of conduct`:
 * **No** Contributing plugins that directly or indirectly have the slightest chance of harming the user's computer.
 
 If you break any of these rules while trying to contribute software to yap++, Then you will be permanently IP-banned from our servers
+
+Please add jsdocs labels when contributing to core files. Examples can be found in core files like app.js,main.js, etc.
+This ensures that other contributors will have an easier time writing and reading code :D
+
 ## Self- Building
 If you want to contribute but first test out your plugin, Then you have to self-build the app.
 
