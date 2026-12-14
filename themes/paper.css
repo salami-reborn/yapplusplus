@@ -1,0 +1,48 @@
+/* #faf8f5, #efece6, #e2ddd3, #2b59c3 */
+.app, .chat-wrap, .main, .chat, .messages, .messages-inner, .main-head {
+  background-color: #faf8f5 !important;
+}
+
+nav.rail, aside.sidebar, .side-panel, .user-bar {
+  background-color: #efece6 !important;
+  border-right: 1px solid #e2ddd3 !important;
+}
+
+body, .msg-text, .msg-head, .channel-name, .user-bar-name {
+  color: #1f2328 !important;
+}
+
+a, .mention, .sidebar-channel.active, .channel-item.active {
+  color: #2b59c3 !important;
+}
+
+.channel-item.active {
+  background-color: #e2ddd3 !important;
+  border-left: 3px solid #2b59c3 !important;
+}
+
+.msg:hover {
+  background-color: rgba(226, 221, 211, 0.55) !important;
+}
+
+.msg.mentioned {
+  background-color: rgba(43, 89, 195, 0.12) !important;
+  border-left: 2px solid #2b59c3 !important;
+}
+
+.composer-box {
+  background-color: #f2efe9 !important;
+  border: 1px solid #d5cfc4 !important;
+}
+.composer-box textarea {
+  color: #1f2328 !important;
+}
+.composer-box:focus-within {
+  border-color: #2b59c3 !important;
+  box-shadow: 0 0 10px rgba(43, 89, 195, 0.18);
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #faf8f5; }
+::-webkit-scrollbar-thumb { background: #ccc5b8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #2b59c3; }

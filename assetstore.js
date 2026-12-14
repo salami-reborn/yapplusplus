@@ -1,8 +1,5 @@
 /**
- * Stores user-provided assets in IndexedDB and, when available, mirrors saves
- * to the Electron app's asset directory. Exposed to plugins as
- * `window.assetstore`.
- *
+ * stores user assets in IndexedDB and mirrors to electron when available
  * @namespace assetstore
  */
 const assetstore = {
@@ -12,7 +9,7 @@ const assetstore = {
   _db: null,
   _initPromise: null,
 
-  /** @private @returns {Promise<IDBDatabase>} */
+  /** @private @returns Promise<IDBDatabase> */
   async _openDb() {
     if (this._db) return this._db;
     if (this._initPromise) return this._initPromise;
@@ -35,10 +32,9 @@ const assetstore = {
   },
 
   /**
-   * Save a base64-encoded asset under its filename.
-   *
-   * @param {string} filename Storage key and filename, including its extension.
-   * @param {string} base64 Raw base64 data, without a `data:` URL prefix.
+   * save a base64 asset
+   * @param {string} filename file name with extension
+   * @param {string} base64 raw base64 data
    * @returns {Promise<{success: true, filename: string} | {success: false, error: string}>}
    */
   async saveAsset(filename, base64) {
@@ -65,12 +61,9 @@ const assetstore = {
   },
 
   /**
-   * Resolve a stored asset for use as an image or other resource URL.
-   * The returned URL may be a blob URL (IndexedDB) or an Electron-provided
-   * URL. Revoke blob URLs with `URL.revokeObjectURL()` when no longer needed.
-   *
-   * @param {string} filename Previously saved asset filename.
-   * @returns {Promise<string | null>} A usable URL, or `null` when unavailable.
+   * get a url for a stored asset
+   * @param {string} filename asset file name
+   * @returns {Promise<string | null>} asset url or null
    */
   async getAsset(filename) {
     try {
@@ -101,9 +94,8 @@ const assetstore = {
   },
 
   /**
-   * Delete an asset from IndexedDB.
-   *
-   * @param {string} filename Asset filename to delete.
+   * delete an asset from IndexedDB
+   * @param {string} filename asset file name
    * @returns {Promise<{success: true} | {success: false, error: string}>}
    */
   async deleteAsset(filename) {
@@ -122,9 +114,8 @@ const assetstore = {
   },
 
   /**
-   * List filenames currently stored in IndexedDB.
-   *
-   * @returns {Promise<string[]>} Stored filenames, or an empty array on error.
+   * list stored asset filenames
+   * @returns {Promise<string[]>} stored filenames
    */
   async listAssets() {
     try {
@@ -140,7 +131,7 @@ const assetstore = {
     }
   },
 
-  /** @private @param {string} filename @returns {string} */
+  /** @private @param string filename @returns string */
   _guessMime(filename) {
     const ext = filename.split('.').pop().toLowerCase();
     const mimes = {
