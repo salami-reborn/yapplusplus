@@ -88,6 +88,22 @@ function openexternal(url) {
 
 
 app.on('web-contents-created', (event, contents) => {
+    if (contents.getType() === 'webview') {
+        contents.setVisualZoomLevelLimits(1, 5).catch(() => {});
+        contents.on('before-input-event', (e, input) => {
+            if (input.type !== 'keyDown' || !(input.control || input.meta) || input.alt) return;
+            if (input.key === '=' || input.key === '+') {
+                e.preventDefault();
+                contents.setZoomLevel(Math.min(contents.getZoomLevel() + 0.5, 5));
+            } else if (input.key === '-' || input.key === '_') {
+                e.preventDefault();
+                contents.setZoomLevel(Math.max(contents.getZoomLevel() - 0.5, -5));
+            } else if (input.key === '0') {
+                e.preventDefault();
+                contents.setZoomLevel(0);
+            }
+        });
+    }
     contents.setWindowOpenHandler(({ url }) => {
         openexternal(url);
         return { action: 'deny' };
@@ -509,13 +525,6 @@ function gitblobsha(buf) {
 }
 
 // Contribution by @duckycore12
-/** Fetch the repository manifest and normalize it to tree-style entries.
- * @param {string} repoowner gitHub owner
- * @param {string} reponame repository name
- * @param {string} branch branch containing the manifest
- * @param {Record<string, string>} headers request headers
- * @returns {Promise<Array<{type: string, path: string, sha: string}>>} Entries, or an empty list on failure.
- */
 async function gettree(repoowner, reponame, branch, headers) {
     try {
         const manifesturl = `https://raw.githubusercontent.com/${repoowner}/${reponame}/${branch}/manifest.json?t=${Date.now()}`;
