@@ -68,7 +68,6 @@ window.PluginHost.register({
 
     const scope = composer.closest('.composer') || composer.parentElement || composer;
 
-    // Check if there are other attachments besides our pending GIFs
     const fileInputs = scope.querySelectorAll('input[type="file"]');
     let totalFiles = 0;
     let matchedPending = 0;
