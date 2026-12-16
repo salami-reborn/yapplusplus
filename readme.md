@@ -54,7 +54,7 @@ If you want to contribute but first test out your plugin, Then you have to self-
   npm run dev
 ```
 
-`npm run dev` loads `plugins/`, `themes/` and `assets/` straight from the repo (and skips the GitHub sync of `badges.js`), so your local edits show up when you restart. `npm start` behaves like a normal release build and uses the downloaded `yapplus-hot` files.
+`npm run dev` loads ONLY your changes, so no updates, auto updates, nothing interferes :D
 
 You can also set `YAPPLUS_LOCAL=1` (or pass `--local`) when launching Electron yourself.
 
