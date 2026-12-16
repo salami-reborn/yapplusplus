@@ -764,6 +764,131 @@ const aboutpanelid = 'yapplus-about-panel';
     });
   }
 
+  function buildbackupsection() {
+    const section = document.createElement('div');
+    section.className = 'yp-section';
+    section.innerHTML = `
+      <h3>Settings backup</h3>
+      <div class="yp-plugin-row" style="gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="yp-plugin-name">Export settings</div>
+          <div class="yp-plugin-desc">Save plugin toggles, theme and appearance preferences to a JSON file.</div>
+        </div>
+        <button type="button" class="yp-btn yp-btn-gray" data-action="export">Export</button>
+      </div>
+      <div class="yp-plugin-row" style="gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="yp-plugin-name">Import settings</div>
+          <div class="yp-plugin-desc">Choose a backup to review before applying it.</div>
+        </div>
+        <button type="button" class="yp-btn yp-btn-gray" data-action="choose">Choose file</button>
+        <input type="file" accept=".json,application/json" hidden aria-label="Settings backup file">
+      </div>
+      <p class="yp-plugin-desc">Backups exclude account data, drafts, message history, custom plugins, Yapmod and uploaded media files. Background file references may need to be set again on another device.</p>
+      <div data-preview hidden style="margin-top:12px;padding:12px;background:#222329;border:1px solid #3f4147;border-radius:8px;">
+        <div class="yp-plugin-name" data-summary></div>
+        <p class="yp-plugin-desc">Matching settings will be overwritten. Other settings will be kept. Imported plugin toggles take effect after reloading.</p>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="button" class="yp-btn" data-action="apply">Apply import</button>
+          <button type="button" class="yp-btn yp-btn-gray" data-action="cancel">Cancel</button>
+        </div>
+      </div>
+      <p data-status role="status" aria-live="polite" class="yp-plugin-desc"></p>
+      <button type="button" class="yp-btn" data-action="reload" hidden>Reload to apply</button>
+    `;
+    const api = window.YapPlusSettingsBackup;
+    const find = selector => section.querySelector(selector);
+    const status = find('[data-status]');
+    const preview = find('[data-preview]');
+    const input = find('input[type=file]');
+    const button = action => find('[data-action="' + action + '"]');
+    let pending = null;
+    let selection = 0;
+    function message(text, error = false) {
+      status.textContent = text;
+      status.style.color = error ? '#ff7777' : '#949ba4';
+    }
+    function clearPreview() {
+      pending = null;
+      preview.hidden = true;
+      input.value = '';
+    }
+    if (!api) {
+      button('export').disabled = button('choose').disabled = true;
+      message('Settings backup is unavailable.', true);
+      return section;
+    }
+    button('export').addEventListener('click', async () => {
+      button('export').disabled = true;
+      try {
+        const mode = window.electronAPI?.getBackgroundMode
+          ? await window.electronAPI.getBackgroundMode() : undefined;
+        const data = api.exportSettings(localStorage, mode);
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        if (blob.size > api.maxBytes) throw new Error('Settings exceed the 2 MB backup limit.');
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'yapplus-settings-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        message('Backup prepared for download.');
+      } catch (error) {
+        message('Export failed: ' + (error.message || error), true);
+      } finally { button('export').disabled = false; }
+    });
+    button('choose').addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      const current = ++selection;
+      pending = null;
+      preview.hidden = true;
+      if (!file) return;
+      try {
+        if (file.size > api.maxBytes) throw new Error('Backup exceeds the 2 MB limit.');
+        const parsed = api.parseBackup(await file.text());
+        if (current !== selection) return;
+        if (parsed.backgroundMode !== undefined && !window.electronAPI?.setBackgroundMode) {
+          throw new Error('This environment cannot restore background mode.');
+        }
+        pending = parsed;
+        find('[data-summary]').textContent = file.name + ' · ' + parsed.entries.length +
+          ' settings' + (parsed.backgroundMode !== undefined ? ' + background mode' : '');
+        preview.hidden = false;
+        message('Review the backup before applying.');
+      } catch (error) {
+        if (current !== selection) return;
+        input.value = '';
+        message('Import failed: ' + (error.message || error), true);
+      }
+    });
+    button('cancel').addEventListener('click', () => {
+      selection++;
+      clearPreview();
+      message('Import cancelled.');
+    });
+    button('apply').addEventListener('click', async () => {
+      if (!pending) return;
+      button('apply').disabled = button('cancel').disabled = button('choose').disabled = true;
+      try {
+        const setMode = window.electronAPI?.setBackgroundMode
+          ? enabled => window.electronAPI.setBackgroundMode(enabled) : undefined;
+        await api.applyBackup(localStorage, pending, setMode);
+        clearPreview();
+        message('Settings imported. Reload to apply changes.');
+        button('reload').hidden = false;
+      } catch (error) {
+        message('Import failed: ' + (error.message || error), true);
+      } finally {
+        button('apply').disabled = button('cancel').disabled = button('choose').disabled = false;
+      }
+    });
+    button('reload').addEventListener('click', reloadpage);
+    return section;
+  }
+
   function buildsettingspanel() {
     const p = document.createElement('div');
     p.id = settingspanelid;
@@ -958,6 +1083,7 @@ const aboutpanelid = 'yapplus-about-panel';
       }
     });
 
+    p.appendChild(buildbackupsection());
     p.appendChild(builddevsection());
 
     return p;
