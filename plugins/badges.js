@@ -221,7 +221,7 @@
             fanumtaxxbadge('d70e83db-e45d-47be-9f1b-0ca8ea1b42d7', `Certified chud basement dweller`, A.chud || '');
             fanumtaxxbadge('c5ccf056-9c36-4367-9d27-69c92424c7fe', `1/2 Owners/Operators of yap!!`, A.yppIcon || '');
             fanumtaxxbadge('da302abc-7fa0-4f7a-9f3f-536d6eadfc71', `1/2 Owners/Operators of yap!!`, A.yppIcon || '');
-            fanumtaxxbadge('bf476a2f-eb97-4c44-bba2-5bad8e2186d4', `Lead Dev of Yap++! Also made yapmod!`, A.yppIcon || '');
+            fanumtaxxbadge('bf476a2f-eb97-4c44-bba2-5bad8e2186d4', `Lead Dev of Yap++!`, A.yppIcon || '');
             fanumtaxxbadge('6dcac643-07bc-4908-972e-30e227554333', `♡ Nyu`, A.gothheart || '');
             fanumtaxxbadge('58c8e188-2370-449c-aaa7-79e8c80888cd', `Welcomes people!`, A.yppIcon || '');
             fanumtaxxbadge('58c8e188-2370-449c-aaa7-79e8c80888cd', `Welcomes people!`, A.yppIcon || '');
