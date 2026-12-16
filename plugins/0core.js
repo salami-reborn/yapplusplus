@@ -208,6 +208,10 @@ window.YapPlus.PluginHost = {
   addFetchTransformer(id, fn) {
     this.removeFetchTransformer(id);
     this.fetchTransformers.push({ id, fn });
+  },
+
+  /** Install the shared interceptor before plugins can wrap fetch. */
+  installFetchInterceptor() {
     if (this._fetchPatched) return;
     this._fetchPatched = true;
     const origFetch = window.fetch;
@@ -238,3 +242,4 @@ window.YapPlus.PluginHost = {
 };
 const thisHost = window.YapPlus.PluginHost;
 window.PluginHost = thisHost;
+thisHost.installFetchInterceptor();
