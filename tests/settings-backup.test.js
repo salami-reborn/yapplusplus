@@ -24,7 +24,7 @@ test('exports only supported preferences and round trips', async () => {
     'yapplus.plugin.uwufy': '1',
     'yapplus.activeTheme': 'amoled.css',
     'yapplus.customplugins': 'secret code',
-    'yapplus.plugin.yapmod-client': '1',
+    'yapplus.plugin.unknown-plugin': '1',
     'yapplus.draft.123': 'private',
     'sb-auth-token': 'secret'
   });
@@ -41,7 +41,7 @@ test('exports only supported preferences and round trips', async () => {
 
 test('rejects malformed, unsupported and unsafe backups', () => {
   for (const text of ['{', '{}', file({ 'sb-auth-token': 'x' }),
-    file({ 'yapplus.customplugins': 'code' }), file({ 'yapplus.plugin.yapmod-client': '1' }),
+    file({ 'yapplus.customplugins': 'code' }), file({ 'yapplus.plugin.unknown-plugin': '1' }),
     file({ 'yapplus.plugin.uwufy': 'yes' }), file({ 'yapplus.activeTheme': 42 }),
     ' '.repeat(api.maxBytes + 1)]) {
     assert.throws(() => api.parseBackup(text));
