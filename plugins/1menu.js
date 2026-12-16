@@ -821,6 +821,49 @@ const aboutpanelid = 'yapplus-about-panel';
       }
     });
 
+    const backgroundsection = document.createElement('div');
+    backgroundsection.className = 'yp-section';
+    backgroundsection.innerHTML = `
+      <h3>Application</h3>
+      <div class="yp-plugin-row">
+        <div>
+          <div class="yp-plugin-name">Run in background</div>
+          <div class="yp-plugin-desc">Keep Yap++ running in the system tray when closing the window.</div>
+        </div>
+        <label class="yp-switch">
+          <input type="checkbox" aria-label="Run in background" disabled>
+          <span class="yp-slider"></span>
+        </label>
+      </div>
+      <p class="yp-background-status" role="status" style="font-size:12px;color:#949ba4;"></p>
+    `;
+    p.appendChild(backgroundsection);
+    const backgroundswitch = backgroundsection.querySelector('input');
+    const backgroundstatus = backgroundsection.querySelector('.yp-background-status');
+    const backgroundapi = window.electronAPI;
+    if (backgroundapi?.getBackgroundMode && backgroundapi?.setBackgroundMode) {
+      backgroundapi.getBackgroundMode().then(enabled => {
+        backgroundswitch.checked = enabled;
+        backgroundswitch.disabled = false;
+      }).catch(() => { backgroundstatus.textContent = 'Could not load background setting.'; });
+      backgroundswitch.addEventListener('change', async () => {
+        const requested = backgroundswitch.checked;
+        backgroundswitch.disabled = true;
+        try {
+          backgroundswitch.checked = await backgroundapi.setBackgroundMode(requested);
+          backgroundstatus.textContent = requested && !backgroundswitch.checked
+            ? 'The system tray is unavailable.' : '';
+        } catch {
+          backgroundswitch.checked = !requested;
+          backgroundstatus.textContent = 'Could not save background setting.';
+        } finally {
+          backgroundswitch.disabled = false;
+        }
+      });
+    } else {
+      backgroundstatus.textContent = 'Background mode is unavailable.';
+    }
+
     const yapmodsection = document.createElement('div');
     yapmodsection.className = 'yp-section';
     yapmodsection.innerHTML = `
