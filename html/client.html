@@ -4,10 +4,60 @@
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
         webview { width: 100%; height: 100%; }
+        #mac-drag-region {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 80px;
+            right: 0;
+            height: 28px;
+            z-index: 1;
+            user-select: none;
+            -webkit-app-region: drag;
+        }
+        .macos #mac-drag-region { display: block; }
+        .windows #mac-drag-region { display: block; left: 0; right: 138px; }
+        #windows-controls {
+            display: none;
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 28px;
+            z-index: 2;
+            -webkit-app-region: no-drag;
+        }
+        .windows #windows-controls { display: flex; }
+        #windows-controls button {
+            width: 46px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            padding: 0;
+            color: #e5e7eb;
+            background: transparent;
+        }
+        #windows-controls button:hover { background: #ffffff20; }
+        #windows-controls button:last-child:hover { background: #c42b1c; color: white; }
+        #windows-controls svg { width: 10px; height: 10px; }
     </style>
 </head>
 <body>
+    <div id="mac-drag-region" aria-hidden="true"></div>
+    <div id="windows-controls">
+        <button data-action="minimize" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5H10" stroke="currentColor"/></svg></button>
+        <button data-action="maximize" aria-label="Maximize or restore"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+        <button data-action="close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
     <script>
+        if (window.electronAPI?.platform === 'win32') {
+            document.body.classList.add('windows');
+            document.querySelectorAll('#windows-controls button').forEach(button => {
+                button.addEventListener('click', () => window.electronAPI.windowControl(button.dataset.action));
+            });
+        } else if (window.electronAPI?.platform === 'darwin') {
+            document.body.classList.add('macos');
+        }
         function preloadurl(value) {
             if (!value) return '';
             if (/^file:/i.test(value)) return value;
@@ -74,6 +124,11 @@
                     .passkey-card,
                     .passkey-list { display: none !important; }
                 `).catch(error => console.error('[Yap++] sign-in styles failed:', error));
+                if (document.body.classList.contains('macos') || document.body.classList.contains('windows')) {
+                    void webview.insertCSS(`
+                        .topbar { min-height: 28px !important; height: 28px !important; }
+                    `).catch(error => console.error('[Yap++] title bar styles failed:', error));
+                }
                 const pending = initialStartupCode;
                 initialStartupCode = null;
                 const code = (await pending) ?? await loadStartupCode();

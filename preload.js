@@ -16,6 +16,8 @@ const preloadPathArg = process.argv.find(arg => arg.startsWith('--preload-path='
 const preloadPath = preloadPathArg ? preloadPathArg.split('=')[1] : '';
 
 contextBridge.exposeInMainWorld('electronAPI', {
+    platform: process.platform,
+    windowControl: action => ipcRenderer.invoke('window-control', action),
     getPlugins: () => ipcRenderer.invoke('get-plugins'),
     getAsset: (assetName) => ipcRenderer.invoke('get-asset', assetName),
     update: () => ipcRenderer.invoke('update'),
