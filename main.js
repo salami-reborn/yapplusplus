@@ -184,6 +184,16 @@ function getthemecode() {
 }
 
 ipcMain.handle('get-plugins', () => getplugincode());
+ipcMain.handle('window-control', (event, action) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win || event.sender !== win.webContents) return;
+    if (action === 'minimize') win.minimize();
+    if (action === 'maximize') {
+        if (win.isMaximized()) win.unmaximize();
+        else win.maximize();
+    }
+    if (action === 'close') win.close();
+});
 
 const yaplaysessions = new Map();
 const yaplayActions = ['set_mute', 'set_deafen', 'leave_call'];
@@ -702,9 +712,15 @@ app.whenReady().then(async () => {
 
     const preloadpath = resolve('preload.js').replace(/\\/g, '/');
     const clientpath = resolve('html/client.html');
+    const windowsChrome = process.platform === 'win32';
     const mainwindow = new BrowserWindow({
         width: 1200,
         height: 800,
+        ...(windowsChrome && { frame: false }),
+        ...(process.platform === 'darwin' && !windowsChrome && {
+            titleBarStyle: 'hiddenInset',
+            trafficLightPosition: { x: 14, y: 8 }
+        }),
         autoHideMenuBar: true,
         icon: path.join(appdir, 'assets', 'Icon.ico'),
         webPreferences: {
