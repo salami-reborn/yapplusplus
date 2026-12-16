@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, shell, desktopCapturer, session } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, shell, desktopCapturer, session } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -11,6 +11,66 @@ const passprotocols = ['blob:', 'about:', 'devtools:'];
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
+
+const backgroundconfigpath = path.join(app.getPath('userData'), 'background-settings.json');
+let backgroundenabled = true;
+try {
+    const saved = JSON.parse(fs.readFileSync(backgroundconfigpath, 'utf8'));
+    if (typeof saved.enabled === 'boolean') backgroundenabled = saved.enabled;
+} catch {}
+let mainwindow = null;
+let backgroundtray = null;
+let quitting = false;
+
+function showmainwindow() {
+    if (!mainwindow || mainwindow.isDestroyed()) return;
+    if (mainwindow.isMinimized()) mainwindow.restore();
+    mainwindow.show();
+    mainwindow.focus();
+}
+
+function updatebackgroundtray() {
+    if (!backgroundenabled) {
+        if (backgroundtray) backgroundtray.destroy();
+        backgroundtray = null;
+        return;
+    }
+    if (backgroundtray) return;
+    try {
+        const icon = nativeImage.createFromPath(path.join(appdir, 'assets', process.platform === 'win32' ? 'Icon.ico' : 'yppIcon.png'));
+        if (icon.isEmpty()) throw new Error('Empty tray icon');
+        backgroundtray = new Tray(icon.resize({ width: 20, height: 20 }));
+        backgroundtray.setToolTip('Yap++');
+        backgroundtray.setContextMenu(Menu.buildFromTemplate([
+            { label: 'Open Yap++', click: showmainwindow },
+            { type: 'separator' },
+            { label: 'Quit Yap++', click: () => { quitting = true; app.quit(); } }
+        ]));
+        backgroundtray.on('click', showmainwindow);
+    } catch (error) {
+        console.error('[Background] Tray unavailable:', error);
+        // Keep normal close behavior if there is no way to reopen the app.
+        backgroundenabled = false;
+    }
+}
+
+ipcMain.handle('get-background-mode', () => backgroundenabled);
+ipcMain.handle('set-background-mode', (event, enabled) => {
+    if (typeof enabled !== 'boolean') throw new Error('Expected a boolean');
+    const previous = backgroundenabled;
+    backgroundenabled = enabled;
+    updatebackgroundtray();
+    try {
+        fs.mkdirSync(path.dirname(backgroundconfigpath), { recursive: true });
+        fs.writeFileSync(backgroundconfigpath, JSON.stringify({ enabled: backgroundenabled }));
+    } catch (error) {
+        backgroundenabled = previous;
+        updatebackgroundtray();
+        throw error;
+    }
+    return backgroundenabled;
+});
+
 
 async function updatebadges() {
     if (!hotdir || localmode) return;
@@ -474,6 +534,9 @@ setInterval(() => {
 }, 1000).unref();
 
 app.on('before-quit', () => {
+    quitting = true;
+    if (backgroundtray) backgroundtray.destroy();
+    backgroundtray = null;
     for (const connection of yaplaysessions.values()) yaplayclose(connection);
     yaplaysessions.clear();
 });
@@ -713,7 +776,7 @@ app.whenReady().then(async () => {
     const preloadpath = resolve('preload.js').replace(/\\/g, '/');
     const clientpath = resolve('html/client.html');
     const windowsChrome = process.platform === 'win32';
-    const mainwindow = new BrowserWindow({
+    mainwindow = new BrowserWindow({
         width: 1200,
         height: 800,
         ...(windowsChrome && { frame: false }),
@@ -733,13 +796,21 @@ app.whenReady().then(async () => {
         }
     });
 
+    mainwindow.on('close', event => {
+        if (!quitting && backgroundenabled && backgroundtray) {
+            event.preventDefault();
+            mainwindow.hide();
+        }
+    });
+    mainwindow.on('closed', () => { mainwindow = null; });
+    updatebackgroundtray();
     mainwindow.loadFile(clientpath);
 });
 
 
 
 app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') {
-        app.quit();
-    }
+    if (!backgroundenabled || quitting) app.quit();
 });
+
+app.on('activate', showmainwindow);
