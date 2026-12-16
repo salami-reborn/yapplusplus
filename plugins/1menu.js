@@ -784,7 +784,7 @@ const aboutpanelid = 'yapplus-about-panel';
         <button type="button" class="yp-btn yp-btn-gray" data-action="choose">Choose file</button>
         <input type="file" accept=".json,application/json" hidden aria-label="Settings backup file">
       </div>
-      <p class="yp-plugin-desc">Backups exclude account data, drafts, message history, custom plugins, Yapmod and uploaded media files. Background file references may need to be set again on another device.</p>
+      <p class="yp-plugin-desc">Backups exclude account data, drafts, message history, custom plugins and uploaded media files. Background file references may need to be set again on another device.</p>
       <div data-preview hidden style="margin-top:12px;padding:12px;background:#222329;border:1px solid #3f4147;border-radius:8px;">
         <div class="yp-plugin-name" data-summary></div>
         <p class="yp-plugin-desc">Matching settings will be overwritten. Other settings will be kept. Imported plugin toggles take effect after reloading.</p>
@@ -988,100 +988,6 @@ const aboutpanelid = 'yapplus-about-panel';
     } else {
       backgroundstatus.textContent = 'Background mode is unavailable.';
     }
-
-    const yapmodsection = document.createElement('div');
-    yapmodsection.className = 'yp-section';
-    yapmodsection.innerHTML = `
-      <h3>Yapmod Client</h3>
-      <p style="font-size:12px;color:#949ba4;margin:0 0 10px;">Turn on Yapmod Client to fetch and run the latest GitHub release. Its code can access your Yapin page and account.</p>
-      <div class="yp-plugin-row">
-        <div>
-          <div class="yp-plugin-name">Enable Yapmod Client</div>
-          <div class="yp-plugin-desc">Turn Yapmod on or off.</div>
-        </div>
-        <label class="yp-switch">
-          <input type="checkbox" id="yp-yapmod-switch">
-          <span class="yp-slider"></span>
-        </label>
-      </div>
-      <p id="yp-yapmod-status" style="font-size:12px;color:#949ba4;margin:8px 0 0;"></p>
-    `;
-    p.appendChild(yapmodsection);
-    const yapmodstatus = yapmodsection.querySelector('#yp-yapmod-status');
-    const yapmodswitch = yapmodsection.querySelector('#yp-yapmod-switch');
-    const yapmodbundlekey = 'yapplus.yapmod.bundle';
-    const yapmodnamekey = 'yapplus.yapmod.filename';
-    let yapmodloading = false;
-    function findyapmodplugin() {
-      return window.PluginHost.all().find((plugin) => plugin.id === 'yapmod-client');
-    }
-    function syncyapmodswitch() {
-      const plugin = findyapmodplugin();
-      yapmodswitch.checked = !!plugin && window.PluginHost.isEnabled(plugin);
-      yapmodswitch.disabled = !plugin || yapmodloading;
-    }
-    syncyapmodswitch();
-    window.PluginHost.onChange(syncyapmodswitch);
-    function renderyapmodstatus(message, color) {
-      const filename = localStorage.getItem(yapmodnamekey);
-      let saved = null;
-      let savedcolor = null;
-      try {
-        saved = localStorage.getItem('yapplus.yapmod.status');
-        savedcolor = localStorage.getItem('yapplus.yapmod.statuscolor');
-      } catch (e) {}
-      const plugin = findyapmodplugin();
-      const enabled = !!plugin && window.PluginHost.isEnabled(plugin);
-      yapmodstatus.textContent = message || (enabled && saved) || (filename ? 'Last fetched: ' + filename : 'Turn on to fetch the latest release.');
-      yapmodstatus.style.color = color || (enabled && savedcolor ? savedcolor : '#949ba4');
-    }
-    renderyapmodstatus();
-    window.addEventListener('yapplus-yapmod-status', (event) => {
-      const detail = event && event.detail;
-      if (!detail) return;
-      renderyapmodstatus(detail.message, detail.color);
-    });
-    yapmodswitch.addEventListener('change', async () => {
-      const plugin = findyapmodplugin();
-      if (!plugin) {
-        syncyapmodswitch();
-        return;
-      }
-      if (!yapmodswitch.checked) {
-        window.PluginHost.setEnabled(plugin, false);
-        renderyapmodstatus('Yapmod Client disabled.');
-        return;
-      }
-      if (!confirm(`Are you sure? Yapmod is known to have bugs when paired allong with yap++, They're actively getting fixed though :D`)) {
-        yapmodswitch.checked = false;
-        return;
-      }
-      yapmodloading = true;
-      syncyapmodswitch();
-      renderyapmodstatus('Fetching the latest GitHub release...');
-      try {
-        if (!window.electronAPI || typeof window.electronAPI.fetchYapmodRelease !== 'function') {
-          throw new Error('GitHub release fetching is unavailable.');
-        }
-        const release = await window.electronAPI.fetchYapmodRelease();
-        if (!release || typeof release.tag !== 'string' || typeof release.filename !== 'string') {
-          throw new Error('GitHub returned an invalid Yapmod Client release.');
-        }
-        if (typeof release.source !== 'string' || !release.source.trim() || new Blob([release.source]).size > 2 * 1024 * 1024) {
-          throw new Error('The Yapmod Client bundle is empty or larger than 2 MB.');
-        }
-        localStorage.setItem(yapmodbundlekey, release.source);
-        localStorage.setItem(yapmodnamekey, `${release.filename} (${release.tag})`);
-        window.PluginHost.setEnabled(plugin, true);
-        renderyapmodstatus(`Enabled ${release.tag}: ${release.filename}`);
-      } catch (error) {
-        yapmodswitch.checked = false;
-        renderyapmodstatus(error && error.message ? error.message : 'Could not fetch the latest release.', '#ff4b4b');
-      } finally {
-        yapmodloading = false;
-        syncyapmodswitch();
-      }
-    });
 
     p.appendChild(buildbackupsection());
     p.appendChild(builddevsection());
