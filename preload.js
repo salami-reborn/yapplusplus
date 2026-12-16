@@ -17,6 +17,8 @@ const preloadPath = preloadPathArg ? preloadPathArg.split('=')[1] : '';
 
 contextBridge.exposeInMainWorld('electronAPI', {
     platform: process.platform,
+    getBackgroundMode: () => ipcRenderer.invoke('get-background-mode'),
+    setBackgroundMode: enabled => ipcRenderer.invoke('set-background-mode', enabled),
     windowControl: action => ipcRenderer.invoke('window-control', action),
     getPlugins: () => ipcRenderer.invoke('get-plugins'),
     getAsset: (assetName) => ipcRenderer.invoke('get-asset', assetName),
