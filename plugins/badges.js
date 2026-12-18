@@ -228,7 +228,7 @@
             fanumtaxxbadge('13aa6b8b-f756-4dcb-b791-f6086ad1806e', `My alt. If this is online then I'm either testing a plugin/idk`, A.yppIcon || '');
             fanumtaxxbadge('1e15f614-cb69-44a8-8684-b4cd0c0f5834', 'Yapin.js Developer', A.yapjsbadge || '');
             fanumtaxxbadge('a1931ee7-78a9-4e65-8df3-1324538d70b8', 'This person is in federal custody by the American Federal Bureau of Investigation.', A.warnbadge || '');
-            fanumtaxxbadge('6b45c552-5bd0-4899-854b-02f4f484b7d6', 'Gay femboy', A.astolfodoodle || '');
+            fanumtaxxbadge('6b45c552-5bd0-4899-854b-02f4f484b7d6', 'Testesterone Free Gentleman', A.astolfodoodle || '');
 
             if (!this.origFetch) this.origFetch = window.fetch;
             const origFetch = this.origFetch;
