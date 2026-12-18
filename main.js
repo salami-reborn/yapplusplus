@@ -2,6 +2,9 @@ const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, shell, desktopCapt
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const {
+    isSafeAssetName, normalizePluginFilename, isSafeUpdatePath, parseUpdateManifest
+} = require('./electron-guards');
 const hotdir = process.env.YAPPLUS_HOT_DIR;
 const appdir = process.env.YAPPLUS_APP_DIR;
 const localmode = process.env.YAPPLUS_LOCAL === '1' || process.env.YAPPLUS_DEV === '1';
@@ -473,6 +476,7 @@ app.on('before-quit', () => {
 });
 ipcMain.handle('get-themes', () => getthemecode());
 ipcMain.handle('get-asset', (event, assetname) => {
+    if (!isSafeAssetName(assetname)) return null;
     const candidates = [
         path.join(appdir, 'assets', assetname),
         hotdir ? path.join(hotdir, 'assets', assetname) : null
@@ -497,10 +501,18 @@ ipcMain.handle('get-asset', (event, assetname) => {
 
 ipcMain.handle('save-custom-plugin', async (event, filename, code) => {
     try {
-        if (!filename.endsWith('.js')) filename += '.js';
+        filename = normalizePluginFilename(filename);
+        if (!filename) return { success: false, error: 'Invalid plugin filename' };
+        if (typeof code !== 'string' || Buffer.byteLength(code, 'utf8') > 1024 * 1024) {
+            return { success: false, error: 'Plugin code must be a string under 1 MB' };
+        }
         const pluginshotdir = path.join(hotdir, 'plugins');
         if (!fs.existsSync(pluginshotdir)) fs.mkdirSync(pluginshotdir, { recursive: true });
-        fs.writeFileSync(path.join(pluginshotdir, filename), code, 'utf-8');
+        const pluginpath = path.resolve(pluginshotdir, filename);
+        if (path.dirname(pluginpath) !== path.resolve(pluginshotdir)) {
+            return { success: false, error: 'Invalid plugin filename' };
+        }
+        fs.writeFileSync(pluginpath, code, 'utf-8');
         return { success: true };
     } catch (error) {
         return { success: false, error: error.message };
@@ -530,16 +542,10 @@ function gitblobsha(buf) {
 
 // Contribution by @duckycore12
 async function gettree(repoowner, reponame, branch, headers) {
-    try {
-        const manifesturl = `https://raw.githubusercontent.com/${repoowner}/${reponame}/${branch}/manifest.json?t=${Date.now()}`;
-        const res = await fetch(manifesturl, { headers });
-        if (!res.ok) return [];
-        const manifest = await res.json();
-        if (!manifest || typeof manifest !== 'object') return [];
-        return Object.entries(manifest).map(([p, sha]) => ({ type: 'blob', path: p, sha }));
-    } catch (e) {
-        return [];
-    }
+    const manifesturl = `https://raw.githubusercontent.com/${repoowner}/${reponame}/${branch}/manifest.json?t=${Date.now()}`;
+    const res = await fetch(manifesturl, { headers });
+    if (!res.ok) throw new Error(`Update manifest request failed (${res.status}).`);
+    return parseUpdateManifest(await res.json());
 }
 
 async function update() { // contribution by @duckycore12
@@ -550,10 +556,8 @@ async function update() { // contribution by @duckycore12
 
     try {
         const tree = await gettree(repoowner, reponame, branch, headers);
-        if (!tree || tree.length === 0) return { success: true, count: 0 };
-
-        const safepaths = /^(app\.js|main\.js|preload\.js|html\/client\.html|assets\/.*|plugins\/.*|themes\/.*)$/;
-        const files = tree.filter(f => f.type === 'blob' && safepaths.test(f.path));
+        const files = tree.filter(f => f.type === 'blob' && isSafeUpdatePath(f.path));
+        if (!files.length) throw new Error('Update manifest contains no supported files.');
         const validpaths = new Set(files.map(f => f.path));
         const todo = files.filter(f => {
             const localpath = path.join(hotdir, f.path);
@@ -570,6 +574,7 @@ async function update() { // contribution by @duckycore12
                 const res = await fetch(rawurl, { headers });
                 if (!res.ok) throw new Error(String(res.status));
                 const buf = Buffer.from(await res.arrayBuffer());
+                if (gitblobsha(buf) !== file.sha) throw new Error('Downloaded file failed integrity check');
                 const localpath = path.join(hotdir, file.path);
                 fs.mkdirSync(path.dirname(localpath), { recursive: true });
                 fs.writeFileSync(localpath, buf);
@@ -619,12 +624,13 @@ app.whenReady().then(async () => {
 
     const pendingPicks = new Map();
 
-    ipcMain.on('picked-screen', (event, picked) => {
+    ipcMain.on('picked-screen', (event, sourceIndex) => {
         const entry = pendingPicks.get(event.sender.id);
-        if (!entry) return;
+        if (!entry || !Number.isInteger(sourceIndex) || sourceIndex < 0 || sourceIndex >= entry.sources.length) return;
         pendingPicks.delete(event.sender.id);
         const { callback, request, win } = entry;
         if (!win.isDestroyed()) win.close();
+        const picked = entry.sources[sourceIndex];
         if (!picked) {
             callback({});
             return;
@@ -649,37 +655,43 @@ app.whenReady().then(async () => {
                     autoHideMenuBar: true,
                     alwaysOnTop: true,
                     webPreferences: {
-                        nodeIntegration: true,
-                        contextIsolation: false
+                        preload: path.join(appdir, 'screen-picker-preload.js'),
+                        contextIsolation: true,
+                        nodeIntegration: false,
+                        sandbox: true
                     }
                 });
 
                 const wcId = pickerwindow.webContents.id;
-                pendingPicks.set(wcId, { callback, request, win: pickerwindow });
+                pendingPicks.set(wcId, { callback, request, win: pickerwindow, sources });
 
-                let sourcesdata = sources.map(s => ({
-                    id: s.id,
+                const sourcesdata = sources.map(s => ({
                     name: s.name,
                     thumbnail: s.thumbnail.toDataURL()
                 }));
+                const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[char]);
 
                 const html = `
                 <html>
+                <head>
+                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+                </head>
                 <body style="background: #1e1f22; color: #dbdee1; font-family: sans-serif; padding: 20px;">
                     <h2 style="margin-top: 0;">Select a screen or window to share</h2>
                     <div style="display: flex; flex-wrap: wrap; gap: 15px;">
                         ${sourcesdata.map((s, i) => `
-                            <div onclick="pick(${i})" style="cursor: pointer; text-align: center; width: 220px; padding: 10px; border-radius: 8px; background: #2b2d31;">
-                                <img src="${s.thumbnail}" style="width: 100%; border-radius: 4px; border: 1px solid #111;" />
-                                <div style="margin-top: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${s.name}</div>
-                            </div>
+                            <button type="button" data-source-index="${i}" style="cursor: pointer; text-align: center; width: 220px; padding: 10px; border: 0; color: inherit; border-radius: 8px; background: #2b2d31;">
+                                <img src="${escapeHtml(s.thumbnail)}" style="width: 100%; border-radius: 4px; border: 1px solid #111;" />
+                                <div style="margin-top: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(s.name)}</div>
+                            </button>
                         `).join('')}
                     </div>
                     <script>
-                        const { ipcRenderer } = require('electron');
-                        window.pick = (i) => {
-                            ipcRenderer.send('picked-screen', ${JSON.stringify(sourcesdata)}[i]);
-                        };
+                        document.querySelectorAll('[data-source-index]').forEach(button => {
+                            button.addEventListener('click', () => window.screenPicker.select(Number(button.dataset.sourceIndex)));
+                        });
                     </script>
                 </body>
                 </html>
