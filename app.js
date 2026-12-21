@@ -7,10 +7,6 @@ const hotMain = path.join(hotDir, 'main.js');
 const bundledMain = path.join(__dirname, 'main.js');
 const localmode = process.env.YAPPLUS_LOCAL === '1' || process.env.YAPPLUS_DEV === '1'
     || process.argv.includes('--local') || process.argv.includes('--dev');
-/**
- * electron main process entry point
- * @module app
- */
 if (localmode) process.env.YAPPLUS_LOCAL = '1';
 process.env.YAPPLUS_HOT_DIR = hotDir;
 process.env.YAPPLUS_APP_DIR = __dirname;

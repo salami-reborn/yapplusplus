@@ -15,8 +15,7 @@
     sigma: 'Hefeelsverysigma.png',
     chud: 'CERTIFIEDCHUD.png',
     yppIcon: 'yppIcon.png',
-    yapjsbadge: 'yapjsbadge.png',
-    gothheart: 'blackheart.png'
+    yapjsbadge: 'yapjsbadge.png'
   };
   const mimes = {
     png: 'image/png',
@@ -39,26 +38,20 @@
     'plugins/emojimarkdowncopy.js', 'plugins/quickmention.js',
     'plugins/custombackground.js', 'plugins/messagelogger.js',
     'plugins/draftsave.js', 'plugins/badges.js', 'plugins/developervariables.js',
-    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js',
-    'assetstore.js', 'signature.js'
+    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js'
   ];
   const FALLBACK_THEMES = [
     'themes/AnticBlue.css', 'themes/Stuff.css', 'themes/amoled.css',
-    'themes/adhd_muted.css', 'themes/bamboo.css',
     'themes/catppuccin_animated.css', 'themes/catppuccin_frappe.css',
     'themes/catppuccin_mocha.css', 'themes/catppucin_macchiato.css',
     'themes/contrast_demon.css', 'themes/cursed.css', 'themes/dirt.css',
-    'themes/disrespect.css', 'themes/dyslexia_friendly.css',
-    'themes/everforest.css', 'themes/eyegasm.css',
+    'themes/disrespect.css', 'themes/everforest.css', 'themes/eyegasm.css',
     'themes/futuristic_dark.css', 'themes/futuristic_light.css',
     'themes/gruvboxdark.css', 'themes/jellyfish.css', 'themes/jungleberry.css',
-    'themes/kanagawa.css', 'themes/lavender.css', 'themes/lemon_light.css',
-    'themes/matrix.css', 'themes/mellow.css', 'themes/monochrome.css',
-    'themes/mrrobot_larp.css', 'themes/nightfly.css',
-    'themes/oxocarbon.css', 'themes/productivityPro.css', 'themes/purple_haze.css',
-    'themes/retro95.css', 'themes/robloxstudio.css', 'themes/rosepine.css',
-    'themes/sad_sky.css', 'themes/simplekawaii.css', 'themes/sonokai.css',
-    'themes/solarized.css', 'themes/squircly.css', 'themes/tokyodark.css',
+    'themes/lavender.css', 'themes/lemon_light.css', 'themes/matrix.css',
+    'themes/mrrobot_larp.css', 'themes/productivityPro.css', 'themes/purple_haze.css',
+    'themes/retro95.css', 'themes/rosepine.css', 'themes/sad_sky.css',
+    'themes/simplekawaii.css', 'themes/solarized.css', 'themes/squircly.css',
     'themes/tokyonight.css', 'themes/vampire.css', 'themes/victory_oled.css',
     'themes/whattheactual.css'
   ];
@@ -69,7 +62,6 @@
     'assets/yppIcon.png', 'assets/yapjsbadge.png'
   ];
 
-  /** show a brief status message */
   function note(msg, bad) {
     try {
       const t = document.createElement('div');
@@ -83,7 +75,6 @@
     } catch (e) {}
   }
 
-  /** read cached data from localStorage */
   function readsaved() {
     try {
       return JSON.parse(localStorage.getItem(cachekey) || '{}') || {};
@@ -91,7 +82,6 @@
       return {};
     }
   }
-  /** save cache to localStorage */
   function persist() {
     try {
       localStorage.setItem(cachekey, JSON.stringify({
@@ -102,7 +92,6 @@
       }));
     } catch (e) {}
   }
-  /** @returns Promise<Record<string string>|null> Latest file hash manifest */
   async function fetchManifest() {
     try {
       const r = await fetch(rawbase + 'manifest.json' + '?t=' + Date.now());
@@ -111,7 +100,6 @@
     } catch (e) { return null; }
   }
 
-  /** get paths from manifest or fallback list */
   async function gettree() {
     const manifest = await fetchManifest();
     if (manifest && typeof manifest === 'object' && Object.keys(manifest).length > 0) {
@@ -122,10 +110,6 @@
     return files.map((path) => ({ path, sha: '' }));
   }
 
-  /** Fetch one manifest entry, retrying once without a cache-buster.
-   * @param {{path: string, sha?: string}} entry Repository file entry.
-   * @returns {Promise<Response>}
-   */
   async function fetchfile(entry) {
     const tries = [
       () => fetch(rawbase + entry.path + '?t=' + Date.now()),
@@ -144,12 +128,9 @@
     throw new Error(entry.path + ' returned ' + last);
   }
 
-  /** Read cached or remote text for a manifest entry.
-   * @param {{path: string, sha?: string}} entry Repository file entry.
-   * @returns {Promise<string>}
-   */
   async function gettext(entry) {
     const key = entry.sha || entry.path;
+    // Cache hit — no network needed at all (bypasses rate limits completely for unchanged files)
     if (store.text[key] !== undefined) return store.text[key];
     const r = await fetchfile(entry);
     const text = await r.text();
@@ -157,14 +138,9 @@
     return text;
   }
 
-  /** guess mime type from path */
   function mimefor(path) {
     return mimes[path.split('.').pop().toLowerCase()] || 'application/octet-stream';
   }
-  /** Convert a Blob to its data URL representation.
-   * @param {Blob} blob resource bytes
-   * @returns {Promise<string>}
-   */
   function todataurl(blob) {
     return new Promise((resolve, reject) => {
       const fr = new FileReader();
@@ -173,10 +149,6 @@
       fr.readAsDataURL(blob);
     });
   }
-  /** Read a cached or remote asset as a data URL.
-   * @param {{path: string, sha?: string}} entry Repository asset entry.
-   * @returns {Promise<string>}
-   */
   async function getasset(entry) {
     const key = entry.sha || entry.path;
     if (store.assets[key]) return store.assets[key];
@@ -187,14 +159,12 @@
     return url;
   }
 
-  /** sort resource names */
   function byname(a, b) {
     const x = a.toLowerCase();
     const y = b.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   }
 
-  /** run plugin code with script tag fallback */
   function runcode(code) {
     try {
       (0, eval)(code);
@@ -207,7 +177,6 @@
     }
   }
 
-  /** remove injected plugins and styles */
   function unload() {
     const host = window.PluginHost;
     (window.__yapplusteardowns || []).splice(0).forEach((fn) => {
@@ -243,10 +212,6 @@
     }
     window.__yapplusweb = false;
   }
-  /**
-   * sync updated files and remove deleted ones
-   * @returns {Promise<{success: boolean, updated?: number, failed?: string[], error?: string}>}
-   */
   async function doUpdate() {
     const manifest = await fetchManifest();
     if (!manifest || typeof manifest !== 'object' || Object.keys(manifest).length === 0) {
@@ -262,7 +227,7 @@
       const sha = manifest[path] || '';
       const key = sha || path;
       const alreadyHas = store.text[key] !== undefined || store.assets[key] !== undefined;
-      if (alreadyHas && store.manifest[path] === sha) continue;
+      if (alreadyHas && store.manifest[path] === sha) continue; // unchanged, skip entirely
 
       try {
         if (path.endsWith('.js') || path.endsWith('.css')) {
@@ -400,7 +365,35 @@
     } catch (e) {}
 
     const before = new Set(Object.getOwnPropertyNames(window));
-    runcode(sources.join('\n'));
+    try {
+      runcode(sources.join('\n'));
+    } finally {
+      (async () => {
+        try {
+          const res = await fetch('https://raw.githubusercontent.com/salami-reborn/yapplusplus/main/forceupdates?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || typeof data !== 'object') return;
+          let forceEpoch = Number(data.epoch);
+          if (!Number.isFinite(forceEpoch) || forceEpoch <= 0) {
+            const parsed = Date.parse(data.updatedAt);
+            if (!Number.isFinite(parsed) || parsed <= 0) return;
+            forceEpoch = parsed;
+          }
+          const lastApplied = Number(localStorage.getItem('yapplus.web.forceupdate') || '0');
+          if (Number.isFinite(lastApplied) && forceEpoch <= lastApplied) return;
+          if (window.electronAPI && window.electronAPI.update) {
+            const result = await window.electronAPI.update();
+            if (result && result.success) {
+              localStorage.setItem('yapplus.web.forceupdate', String(forceEpoch));
+              if (result.updated > 0) {
+                note('Yap++ has updated, Relaunch for them to take effect :D');
+              }
+            }
+          }
+        } catch (e) {}
+      })();
+    }
     injected = Object.getOwnPropertyNames(window).filter((key) => !before.has(key));
 
     let msg = 'Welcome to yap++ web!! You should have like (' + sources.length + ' plugins now)';

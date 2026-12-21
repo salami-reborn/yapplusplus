@@ -1,15 +1,11 @@
 (function () {
   'use strict';
-
-  // Only preferences owned by Yap++ belong in a portable backup. Custom code,
-  // message history, drafts, credentials and downloaded bundles stay local.
   const exact = new Set([
     'yapplus.activeTheme', 'yapplus.customtheme.css', 'yapplus.customtheme.colors',
     'yapplus.bg.themecss', 'yapplus.bg.url', 'yapplus.bg.opacity',
     'yapplus.customfont.family', 'yapplus.signature.text',
     'yapplus.filenamedisguiser.types', 'yapplus.yaplay.port', 'yapplus.yaplay.notifications'
   ]);
-  // Keep the list explicit so imported files cannot enable custom or downloaded code.
   const pluginIds = new Set([
     'uwufy', 'staffbadge', 'localusernames', 'alwaystrust', 'gyaru',
     'emoji-markdown-copy', 'customfont', 'oneko', 'draftsaved', 'charactercounter',
@@ -54,8 +50,6 @@
     if (!entries.length && data.backgroundMode === undefined) throw new Error('This backup contains no settings.');
     return { entries, backgroundMode: data.backgroundMode };
   }
-
-  // Restore previous values if storage or the desktop preference fails.
   async function applyBackup(storage, backup, setBackgroundMode) {
     const previous = [];
     try {

@@ -1,7 +1,3 @@
-/**
- * stores user assets in IndexedDB and mirrors to electron when available
- * @namespace assetstore
- */
 const assetstore = {
   dbName: 'yapplus-assets',
   storeName: 'assets',
@@ -9,7 +5,6 @@ const assetstore = {
   _db: null,
   _initPromise: null,
 
-  /** @private @returns Promise<IDBDatabase> */
   async _openDb() {
     if (this._db) return this._db;
     if (this._initPromise) return this._initPromise;
@@ -31,12 +26,6 @@ const assetstore = {
     return this._initPromise;
   },
 
-  /**
-   * save a base64 asset
-   * @param {string} filename file name with extension
-   * @param {string} base64 raw base64 data
-   * @returns {Promise<{success: true, filename: string} | {success: false, error: string}>}
-   */
   async saveAsset(filename, base64) {
     try {
       const db = await this._openDb();
@@ -60,11 +49,6 @@ const assetstore = {
     }
   },
 
-  /**
-   * get a url for a stored asset
-   * @param {string} filename asset file name
-   * @returns {Promise<string | null>} asset url or null
-   */
   async getAsset(filename) {
     try {
       const db = await this._openDb();
@@ -93,11 +77,6 @@ const assetstore = {
     }
   },
 
-  /**
-   * delete an asset from IndexedDB
-   * @param {string} filename asset file name
-   * @returns {Promise<{success: true} | {success: false, error: string}>}
-   */
   async deleteAsset(filename) {
     try {
       const db = await this._openDb();
@@ -113,10 +92,6 @@ const assetstore = {
     }
   },
 
-  /**
-   * list stored asset filenames
-   * @returns {Promise<string[]>} stored filenames
-   */
   async listAssets() {
     try {
       const db = await this._openDb();
@@ -131,7 +106,6 @@ const assetstore = {
     }
   },
 
-  /** @private @param string filename @returns string */
   _guessMime(filename) {
     const ext = filename.split('.').pop().toLowerCase();
     const mimes = {

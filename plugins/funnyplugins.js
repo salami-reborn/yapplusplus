@@ -21,6 +21,5 @@ const SIXSEVEN = {
     window.PluginHost.removeFetchTransformer(this.id);
   },
 };
-
-
+PluginHost.register(imasigma); // nvm we're not removing it anymore, i want it to look like yap++ has more plugins heheheheheh even though its useless
 PluginHost.register(SIXSEVEN);
