@@ -4,7 +4,7 @@
     const yaplay = {
         id: 'bf476a2f-eb97-4c44-bba2-5bad8e2186d4',
         name: 'Yaplay',
-        description: 'Show your call in Yaplay and use its mute, deafen and leave controls.',
+        description: `Show your call in Yaplay and use its mute, deafen and leave controls. Install yaplay in the yaplay channel in Yap++ `,
         status: 'Disabled',
         connection: null,
         runtime: null,

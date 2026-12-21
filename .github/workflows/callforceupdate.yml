@@ -1,0 +1,75 @@
+name: callforceupdate
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_without_manifest:
+        description: 'Yes twinn (continue even if manifest.json is outdated)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  force-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check if manifest.json is up to date
+        env:
+          FORCE_WITHOUT_MANIFEST: ${{ inputs.force_without_manifest }}
+        run: |
+          node - <<'EOF'
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const safe = /^(app\.js|main\.js|preload\.js|html\/client\.html|assets\/.*|plugins\/.*|themes\/.*)$/;
+          const manifest = {};
+          const out = execSync('git ls-tree -r -z HEAD', { encoding: 'utf8' });
+          for (const entry of out.split('\0')) {
+            const m = entry.match(/^\d+ blob ([0-9a-f]{40})\t([\s\S]+)$/);
+            if (m && safe.test(m[2])) manifest[m[2]] = m[1];
+          }
+          const expected = JSON.stringify(Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))), null, 1) + '\n';
+          const current = fs.existsSync('manifest.json') ? fs.readFileSync('manifest.json', 'utf8') : '';
+          if (expected !== current && process.env.FORCE_WITHOUT_MANIFEST !== 'true') {
+            console.error('Hey dude salami, the manifest is NOT up to date twinn! Run the manifest workflow first, or re-run with "Yes twinn" checked.');
+            process.exit(1);
+          }
+          EOF
+
+      - name: Update forceupdates timestamp
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const now = new Date();
+          const payload = {
+            updatedAt: now.toISOString(),
+            epoch: now.getTime(),
+            nonce: `${process.env.GITHUB_RUN_ID || 'local'}-${process.env.GITHUB_RUN_ATTEMPT || '1'}`
+          };
+          fs.writeFileSync('forceupdates', JSON.stringify(payload, null, 2) + '\n');
+          EOF
+
+      - name: Commit and push forceupdates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forceupdates
+          if git diff --cached --quiet; then
+            echo "No changes to forceupdates."
+            exit 0
+          fi
+
+          git commit -m "call force update [skip ci]"
+
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin main; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          exit 1

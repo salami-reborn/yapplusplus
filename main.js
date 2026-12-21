@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, shell, desktopCapturer, session } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, shell, desktopCapturer, session, webContents, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -20,6 +20,15 @@ try {
 } catch {}
 let mainwindow = null;
 let backgroundtray = null;
+const gotTheLock = app.requestSingleInstanceLock();
+
+if (!gotTheLock) {
+    app.quit();
+} else {
+    app.on('second-instance', () => {
+        showmainwindow();
+    });
+}
 let quitting = false;
 
 function showmainwindow() {
@@ -98,26 +107,24 @@ async function updatebadges() {
         }
     } catch (e) {}
     try {
-        const apires = await fetch('https://api.github.com/repos/salami-reborn/yapplusplus/git/trees/main?recursive=1', { headers });
-        if (!apires.ok) return;
-        const tree = await apires.json();
-        if (!tree || !tree.tree) return;
-        const assetfiles = tree.tree.filter(f => f.type === 'blob' && f.path.startsWith('assets/'));
+        const tree = await gettree('salami-reborn', 'yapplusplus', 'main', headers);
+        if (!tree || !tree.length) return;
+        const assetfiles = tree.filter(f => f.type === 'blob' && f.path.startsWith('assets/'));
         await Promise.all(assetfiles.map(async (file) => {
             try {
-                const asseturl = `${baseurl}${file.path}?t=${Date.now()}`;
+                const localpath = path.join(hotdir, file.path);
+                if (fs.existsSync(localpath)) {
+                    const localbuffer = fs.readFileSync(localpath);
+                    if (gitblobsha(localbuffer) === file.sha) {
+                        return;
+                    }
+                }
+                const asseturl = `${baseurl}${file.path.split('/').map(encodeURIComponent).join('/')}`;
                 const assetres = await fetch(asseturl, { headers, cache: 'no-store' });
                 if (!assetres.ok) return;
                 const remotebuffer = Buffer.from(await assetres.arrayBuffer());
-                const localpath = path.join(hotdir, file.path);
                 if (!fs.existsSync(path.dirname(localpath))) {
                     fs.mkdirSync(path.dirname(localpath), { recursive: true });
-                }
-                if (fs.existsSync(localpath)) {
-                    const localbuffer = fs.readFileSync(localpath);
-                    if (gitblobsha(localbuffer) === gitblobsha(remotebuffer)) {
-                        return;
-                    }
                 }
                 fs.writeFileSync(localpath, remotebuffer);
             } catch (e) {}
@@ -145,13 +152,35 @@ function openexternal(url) {
     return true;
 }
 
-
-
 app.on('web-contents-created', (event, contents) => {
+    if (contents.getType() === 'window') {
+        contents.on('before-input-event', (e, input) => {
+            if (input.type !== 'keyDown') return;
+            if (input.key === 'F12' || ((input.control || input.meta) && input.shift && input.key.toLowerCase() === 'i')) {
+                e.preventDefault();
+                const target = webContents.getAllWebContents().find(wc => wc.getType() === 'webview') || contents;
+                if (target.isDevToolsOpened()) {
+                    target.closeDevTools();
+                } else {
+                    target.openDevTools({ mode: 'detach' });
+                }
+            }
+        });
+    }
     if (contents.getType() === 'webview') {
         contents.setVisualZoomLevelLimits(1, 5).catch(() => {});
         contents.on('before-input-event', (e, input) => {
-            if (input.type !== 'keyDown' || !(input.control || input.meta) || input.alt) return;
+            if (input.type !== 'keyDown') return;
+            if (input.key === 'F12' || ((input.control || input.meta) && input.shift && input.key.toLowerCase() === 'i')) {
+                e.preventDefault();
+                if (contents.isDevToolsOpened()) {
+                    contents.closeDevTools();
+                } else {
+                    contents.openDevTools({ mode: 'detach' });
+                }
+                return;
+            }
+            if (!(input.control || input.meta) || input.alt) return;
             if (input.key === '=' || input.key === '+') {
                 e.preventDefault();
                 contents.setZoomLevel(Math.min(contents.getZoomLevel() + 0.5, 5));
@@ -317,10 +346,6 @@ function yaplayvalidate(snapshot, notices) {
     }
 }
 
-/** Close a Yaplay WebSocket and reset its per-connection state.
- * @param {object} connection yaplay session record
- * @returns {void}
- */
 function yaplayclose(connection) {
     clearTimeout(connection.timeout);
     const socket = connection.socket;
@@ -335,10 +360,6 @@ function yaplayclose(connection) {
     }
 }
 
-/** Start a local Yaplay WebSocket connection when retry timing permits.
- * @param {object} connection yaplay session record
- * @returns {void}
- */
 function yaplayconnect(connection) {
     if (connection.socket || Date.now() < connection.retry) return;
     const socket = new WebSocket(`ws://127.0.0.1:${connection.port}`);
@@ -517,10 +538,6 @@ ipcMain.handle('open-external', async (event, url) => {
 });
 
 // Contributions by @duckycore12
-/** Compute the SHA-1 used by Git for a blob's content and length.
- * @param {Buffer} buf file contents
- * @returns {string} git blob object hash
- */
 function gitblobsha(buf) {
     return crypto.createHash('sha1')
         .update(`blob ${buf.length}\0`)
@@ -606,6 +623,113 @@ async function update() { // contribution by @duckycore12
     }
 }
 
+function getNewestHotMtime(dir, nowMs) {
+    let newest = 0;
+    if (!dir || !fs.existsSync(dir)) return newest;
+    const stack = [dir];
+    while (stack.length) {
+        const cur = stack.pop();
+        let entries;
+        try { entries = fs.readdirSync(cur, { withFileTypes: true }); } catch (e) { continue; }
+        for (const entry of entries) {
+            if (entry.name === '.forceupdate-last' || entry.name === '.forceupdate-cooldown') continue;
+            const full = path.join(cur, entry.name);
+            try {
+                if (entry.isDirectory()) {
+                    stack.push(full);
+                } else if (entry.isFile()) {
+                    const st = fs.statSync(full);
+                    if (Number.isFinite(st.mtimeMs) && st.mtimeMs > 0 && st.mtimeMs <= nowMs + 86400000) {
+                        if (st.mtimeMs > newest) newest = st.mtimeMs;
+                    }
+                }
+            } catch (e) {}
+        }
+    }
+    return newest;
+}
+
+async function checkForceUpdate() {
+    if (!hotdir || localmode) return false;
+    const cooldownPath = path.join(hotdir, '.forceupdate-cooldown');
+    try {
+        if (fs.existsSync(cooldownPath)) {
+            const until = Number(fs.readFileSync(cooldownPath, 'utf8').trim());
+            if (Number.isFinite(until) && Date.now() < until) return false;
+        }
+    } catch (e) {}
+
+    const setCooldown = () => {
+        try {
+            fs.mkdirSync(hotdir, { recursive: true });
+            fs.writeFileSync(cooldownPath, String(Date.now() + 30 * 60 * 1000), 'utf8');
+        } catch (e) {}
+    };
+
+    const run = async () => {
+        const res = await fetch(`https://raw.githubusercontent.com/salami-reborn/yapplusplus/main/forceupdates?t=${Date.now()}`, {
+            headers: { 'User-Agent': 'YapPlusPlus-App', 'Cache-Control': 'no-cache' },
+            cache: 'no-store',
+            signal: AbortSignal.timeout(8000)
+        });
+        if (!res.ok) return false;
+        const serverDate = Date.parse(res.headers.get('date') || '');
+        const nowMs = Number.isFinite(serverDate) && serverDate > 0 ? serverDate : Date.now();
+        const data = await res.json();
+        if (!data || typeof data !== 'object') return false;
+        let forceEpoch = Number(data.epoch);
+        if (!Number.isFinite(forceEpoch) || forceEpoch <= 0) {
+            const parsed = Date.parse(data.updatedAt);
+            if (!Number.isFinite(parsed) || parsed <= 0) return false;
+            forceEpoch = parsed;
+        }
+        const markerPath = path.join(hotdir, '.forceupdate-last');
+        let lastApplied = 0;
+        try {
+            if (fs.existsSync(markerPath)) {
+                const raw = Number(fs.readFileSync(markerPath, 'utf8').trim());
+                if (Number.isFinite(raw) && raw > 0) lastApplied = raw;
+            }
+        } catch (e) {}
+        if (forceEpoch <= lastApplied) return false;
+        const newestHot = getNewestHotMtime(hotdir, nowMs);
+        if (newestHot >= forceEpoch) {
+            try {
+                fs.mkdirSync(hotdir, { recursive: true });
+                fs.writeFileSync(markerPath, String(forceEpoch), 'utf8');
+            } catch (e) {}
+            return false;
+        }
+        const result = await update();
+        if (result && result.success) {
+            try {
+                fs.mkdirSync(hotdir, { recursive: true });
+                fs.writeFileSync(markerPath, String(forceEpoch), 'utf8');
+            } catch (e) {}
+            return result.count > 0;
+        }
+        return false;
+    };
+
+    try {
+        let timer;
+        const timedOut = Symbol('timeout');
+        const outcome = await Promise.race([
+            run(),
+            new Promise(resolve => { timer = setTimeout(() => resolve(timedOut), 10000); })
+        ]);
+        clearTimeout(timer);
+        if (outcome === timedOut) {
+            setCooldown();
+            return false;
+        }
+        return Boolean(outcome);
+    } catch (e) {
+        setCooldown();
+        return false;
+    }
+}
+
 ipcMain.handle('update', async () => update());
 
 ipcMain.handle('restart-app', () => {
@@ -613,9 +737,32 @@ ipcMain.handle('restart-app', () => {
     app.exit(0);
 });
 
+ipcMain.handle('open-wifi-settings', async () => {
+    try {
+        await shell.openExternal('ms-settings:network-wifi');
+        return { success: true };
+    } catch (error) {
+        return { success: false, error: error.message };
+    }
+});
+
+ipcMain.handle('reset-yapplusplus', () => {
+    try {
+        if (hotdir && fs.existsSync(hotdir)) {
+            fs.rmSync(hotdir, { recursive: true, force: true });
+        }
+    } catch (e) {}
+    const args = process.argv.slice(1).filter(a => a !== '--post-reset-dialog');
+    args.push('--post-reset-dialog');
+    app.relaunch({ args });
+    app.exit(0);
+});
+
 app.whenReady().then(async () => {
+    if (!gotTheLock) return;
     Menu.setApplicationMenu(null);
-    await updatebadges();
+    const forceUpdated = await checkForceUpdate();
+    void updatebadges();
 
     const pendingPicks = new Map();
 
@@ -736,9 +883,35 @@ app.whenReady().then(async () => {
     mainwindow.on('closed', () => { mainwindow = null; });
     updatebackgroundtray();
     mainwindow.loadFile(clientpath);
+    if (process.argv.includes('--post-reset-dialog')) {
+        mainwindow.webContents.once('did-finish-load', () => {
+            if (!mainwindow || mainwindow.isDestroyed()) return;
+            dialog.showMessageBox(mainwindow, {
+                type: 'info',
+                title: 'Yap++ Reset',
+                message: 'Yap++ was reset! Please update Yap++ since you are probably on an older version now.'
+            }).catch(() => {});
+        });
+    }
+    if (forceUpdated) {
+        mainwindow.webContents.once('did-finish-load', () => {
+            if (!mainwindow || mainwindow.isDestroyed()) return;
+            dialog.showMessageBox(mainwindow, {
+                type: 'info',
+                title: 'Yap++ Updated',
+                message: 'Yap++ has updated, Relaunch for them to take effect :D',
+                buttons: ['Relaunch Now', 'Later'],
+                defaultId: 0,
+                cancelId: 1
+            }).then(({ response }) => {
+                if (response === 0) {
+                    app.relaunch();
+                    app.exit(0);
+                }
+            }).catch(() => {});
+        });
+    }
 });
-
-
 
 app.on('window-all-closed', () => {
     if (!backgroundenabled || quitting) app.quit();

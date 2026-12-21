@@ -25,9 +25,6 @@
     try { plugin.stop(); } catch (e) { console.error('[Yap++ barebones] stop failed', plugin.id, e); }
   }
 
-
-
-
   function notify(plugin) {
     host.listeners.forEach(function (fn) {
       try { fn(plugin); } catch (e) { console.error('[Yap++ barebones] listener failed', e); }
@@ -39,7 +36,6 @@
   host.plugins.forEach(function (plugin) {
     if (host.isEnabled(plugin)) running.add(plugin.id);
   });
-
 
   host.register = function (plugin, enable) {
     const at = host.plugins.findIndex(function (p) { return p.id === plugin.id; });
@@ -53,8 +49,6 @@
     if (host.isEnabled(plugin)) begin(plugin);
     notify(plugin);
   };
-
-
 
   host.setEnabled = function (plugin, on) {
     remember(plugin, on);

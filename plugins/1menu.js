@@ -39,7 +39,8 @@ const aboutpanelid = 'yapplus-about-panel';
     .yp-plugin-name { font-weight: 600; color: #fff; }
     .yp-plugin-desc { font-size: 12px; color: #949ba4; margin-top: 2px; }
     .yp-row-actions { display: flex; align-items: center; gap: 12px; }
-    .yp-btn { background: #e27ed3; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .yp-btn { background: #e27ed3; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .yp-switch, .yp-gear-btn, .yp-nav-btn, .yp-tab { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .yp-btn:disabled { background: #4e5058; cursor: default; }
     .yp-btn-gray { background: #4e5058; }
     .yp-btn-danger { background: #ff4b4b; }
@@ -187,10 +188,58 @@ const aboutpanelid = 'yapplus-about-panel';
   const PLUGIN_SETTINGS = {
     filenamedisguiser: { title: 'Filename Disguiser', render: renderFdSettings },
     custombackground: { title: 'Custom Background', render: renderBgSettings },
+    customtheme: { title: 'Custom Theme', render: renderCustomThemeSettings },
     customfont: { title: 'Custom Font', render: renderFontSettings },
     yaplay: { title: 'Yaplay', render: renderYaplaySettings },
     signature: { title: 'Signature', render: renderSignatureSettings },
+    fontchanger: { title: 'Message Font Changer', render: renderFontChangerSettings },
   };
+
+  function renderCustomThemeSettings(body) {
+    body.innerHTML = `
+      <div class="yp-field">
+        <label style="display:block;margin-bottom:6px;font-weight:600;">Custom Theme CSS</label>
+        <textarea id="ypp-ct-themecss" rows="8" placeholder=".app { background-color: #1a1b26 !important; }&#10;body { color: #c0caf5 !important; }&#10;a { color: #7aa2f7 !important; }&#10; &#10;You can also set a custom background here, but then you'd spend an hour trying to do that, which you couldve done in 10 seconds using the custombg plugin, what's wrong with you?" style="width:100%;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:8px 10px;font-size:13px;font-family:monospace;outline:none;box-sizing:border-box;resize:vertical;line-height:1.5;"></textarea>
+      </div>
+    `;
+    const cssinput = body.querySelector('#ypp-ct-themecss');
+    if (cssinput && window.customtheme) {
+      cssinput.value = window.customtheme.getThemeCss();
+      cssinput.addEventListener('input', () => window.customtheme.setThemeCss(cssinput.value));
+    }
+  }
+
+  function renderFontChangerSettings(body) {
+    const api = window.fontchanger;
+    const fonts = api ? api.getFonts() : [];
+    const current = api ? api.getFont() : 'bold_sans';
+    const appBg = getComputedStyle(document.querySelector('.app, .main') || document.body).backgroundColor || '#1e1f22';
+    const textColor = getComputedStyle(document.body).color || '#dbdee1';
+
+    body.innerHTML = `
+      <div class="yp-field">
+        <label style="display:block;margin-bottom:6px;font-weight:600;">Font Style</label>
+        <select id="yp-fc-select" style="display:block !important;width:100% !important;height:38px !important;min-height:38px !important;flex-shrink:0 !important;line-height:1.4 !important;padding:8px 12px !important;box-sizing:border-box !important;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background-color:${appBg};color:${textColor};font-size:14px;outline:none;cursor:pointer;">
+          ${fonts.map(f => `<option value="${f.key}" style="background-color:${appBg};color:${textColor};" ${f.key === current ? 'selected' : ''}>${f.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="yp-field" style="margin-top:12px;">
+        <label style="display:block;margin-bottom:6px;font-weight:600;">Preview</label>
+        <div id="yp-fc-preview" style="padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background-color:${appBg};color:${textColor};font-size:14px;word-break:break-word;">
+          ${api ? api.preview('Yeah man, Salami is just so handsome and humble', current) : 'Yeah man, Salami is just so handsome and humble'}
+        </div>
+      </div>
+    `;
+
+    const select = body.querySelector('#yp-fc-select');
+    const preview = body.querySelector('#yp-fc-preview');
+    if (select && api) {
+      select.addEventListener('change', () => {
+        api.setFont(select.value);
+        if (preview) preview.textContent = api.preview('Yeah man, Salami is just so handsome and humble', select.value);
+      });
+    }
+  }
 
   function closePluginModal() {
     const overlay = document.getElementById('yapplus-plugin-modal');
@@ -229,14 +278,35 @@ const aboutpanelid = 'yapplus-about-panel';
     p.innerHTML = `
       <div class="yp-section">
         <h3>Plugins</h3>
+        <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+          <input type="text" id="yp-plugin-search" class="yp-input" placeholder="Search plugins..." style="flex:1;margin-bottom:0;">
+          <select id="yp-plugin-filter" class="yp-input" style="width:auto;min-width:120px;margin-bottom:0;cursor:pointer;">
+            <option value="all">All</option>
+            <option value="enabled">Enabled</option>
+            <option value="disabled">Disabled</option>
+          </select>
+        </div>
         <div id="yapplus-plugin-list"></div>
       </div>
     `;
     const list = p.querySelector('#yapplus-plugin-list');
+    const searchInput = p.querySelector('#yp-plugin-search');
+    const filterSelect = p.querySelector('#yp-plugin-filter');
+    searchInput?.addEventListener('input', render);
+    filterSelect?.addEventListener('change', render);
     function render() {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      const filter = filterSelect?.value || 'all';
       list.innerHTML = '';
       window.PluginHost.all().forEach(plugin => {
         if (customset.has(plugin)) return;
+        const enabled = window.PluginHost.isEnabled(plugin);
+        if (filter === 'enabled' && !enabled) return;
+        if (filter === 'disabled' && enabled) return;
+        if (query) {
+          const hay = `${plugin.name || ''} ${plugin.description || ''} ${plugin.id || ''}`.toLowerCase();
+          if (!hay.includes(query)) return;
+        }
         const row = document.createElement('div');
         row.className = 'yp-plugin-row';
         const info = document.createElement('div');
@@ -293,7 +363,7 @@ const aboutpanelid = 'yapplus-about-panel';
         <div>
           <h1><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon preview-icon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg> Yap++</h1>
           <h2>The <b>Cutest</b> Client mod for yapper</h2>
-          <h3 style="color: #ff6b6b;"> <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-certificate preview-icon"><path d="M12 10H6"/><path d="m20.69 15.479 1.29 4.88a.5.5 0 01-.698.591l-1.843-.849a1 1 0 00-.879.001l-1.846.85a.5.5 0 01-.692-.593l1.29-4.88"/><path d="M22 6.675V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h8"/><path d="M6 14h4"/><circle cx="19" cy="13" r="3"/></svg> Version: U006.75</h3>
+          <h3 style="color: #ff6b6b;"> <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-certificate preview-icon"><path d="M12 10H6"/><path d="m20.69 15.479 1.29 4.88a.5.5 0 01-.698.591l-1.843-.849a1 1 0 00-.879.001l-1.846.85a.5.5 0 01-.692-.593l1.29-4.88"/><path d="M22 6.675V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h8"/><path d="M6 14h4"/><circle cx="19" cy="13" r="3"/></svg> Version: U007</h3>
           <a href="https://github.com/salami-reborn/yapplusplus"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-code preview-icon"><path d="m13 13.5 2-2.5-2-2.5"/><path d="m21 21-4.3-4.3"/><path d="M9 8.5 7 11l2 2.5"/><circle cx="11" cy="11" r="8"/></svg> View the source code here!</a>
         </div>
       </div>
@@ -309,7 +379,17 @@ const aboutpanelid = 'yapplus-about-panel';
             <p>Discord: <a href="https://discord.com/users/1384802116106719384" target="_blank">.salamidev</a></p>
             <p>Massive shoutout to <b>All</b> of our Devs and Contributors too! You can identify them with the pink shield badge.</p>
           </div>
-          <img src="https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/21/e6/92nJmJ5IAW7VH7tV0T.webp" alt="thank you" style="flex: 0 0 auto; width: 120px; max-width: 100%; height: auto; border-radius: 10px; margin-left: auto;">
+          <img referrerpolicy="no-referrer" src="${(() => {
+            const gifs = [
+              'https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/21/e6/92nJmJ5IAW7VH7tV0T.webp',
+              'https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/80/6c/TNvPZ2mWqchlFfrdi1cR.webp',
+              'https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/32/94/lNPsi6mib6VMMu.webp',
+              'https://static.klipy.com/ii/925f17378dd1893b674a723c07535afe/6b/23/iDGQ7F9S.webp',
+              'https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/e7/80/Z0Q0gsEWlgzqqRS.webp',
+            ];
+            window._ypMenuGifIdx = ((window._ypMenuGifIdx ?? -1) + 1) % gifs.length;
+            return gifs[window._ypMenuGifIdx];
+          })()}" onerror="this.onerror=null;this.src='https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/21/e6/92nJmJ5IAW7VH7tV0T.webp'" alt="thank you" style="flex: 0 0 auto; width: 120px; max-width: 100%; height: auto; border-radius: 10px; margin-left: auto;">
         </div>
         <p> </p>
         <hr><p></p>
@@ -541,8 +621,8 @@ const aboutpanelid = 'yapplus-about-panel';
         <button id="ypp-bg-server-save" class="yp-btn" style="padding:6px 12px;font-size:12px;">Done</button>
         <button id="ypp-bg-server-clear" class="yp-btn yp-btn-gray" style="padding:6px 12px;font-size:12px;">Clear</button>
       </div>
-      <p style="font-size:12px;color:#949ba4;margin:0 0 6px;">Custom CSS theme</p>
-      <textarea id="ypp-bg-themecss" rows="8" placeholder=".msg-author { color: hotpink !important; }" style="width:100%;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:8px 10px;font-size:13px;font-family:monospace;outline:none;box-sizing:border-box;resize:vertical;line-height:1.5;"></textarea>
+      <p style="font-size:12px;color:#949ba4;margin:0 0 6px;display:none;">Custom CSS theme</p>
+      <textarea id="ypp-bg-themecss" rows="8" placeholder=".msg-author { color: hotpink !important; }" style="width:100%;background:#1e1f22;border:1px solid #3f4147;border-radius:6px;color:#dbdee1;padding:8px 10px;font-size:13px;font-family:monospace;outline:none;box-sizing:border-box;resize:vertical;line-height:1.5;display:none;"></textarea>
     `;
     body.appendChild(sec);
     const urlinput = sec.querySelector('#ypp-bg-url'); // i had a fucking seizure.

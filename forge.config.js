@@ -37,7 +37,7 @@ module.exports = {
   },
   rebuildConfig: {},
   makers: [
-    new MakerNsis({
+    ...(process.platform === "win32" ? [new MakerNsis({
       oneClick: false,
       perMachine: false,
       allowToChangeInstallationDirectory: false,
@@ -48,8 +48,8 @@ module.exports = {
       uninstallerIcon: windowsIcon,
       publish: null,
       include: path.resolve(__dirname, "installer", "installer.nsh")
-    }),
+    })] : []),
     { name: "@electron-forge/maker-zip", platforms: ["darwin"] },
-    new YapAppImageMaker({ publish: null }),
+    ...(process.platform === "linux" ? [new YapAppImageMaker({ publish: null })] : []),
   ]
 };
