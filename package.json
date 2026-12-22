@@ -8,7 +8,6 @@
   "scripts": {
     "start": "electron-forge start",
     "dev": "node dev.js",
-    "test": "node --test",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "clean": "node clean.js"

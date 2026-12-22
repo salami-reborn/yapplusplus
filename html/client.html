@@ -2,7 +2,7 @@
 <html>
 <head>
     <style>
-        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #1e1f22; color: #dbdee1; font-family: sans-serif; }
         webview { width: 100%; height: 100%; }
         #mac-drag-region {
             display: none;
@@ -43,6 +43,14 @@
     </style>
 </head>
 <body>
+    <div id="ypp-loading-overlay" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1e1f22;color:#dbdee1;z-index:9998;text-align:center;padding:24px;">
+        <h1 id="ypp-loading-title" style="margin:0;font-size:22px;font-weight:700;">Yapin is loading, Be patient :D</h1>
+        <div id="ypp-loading-actions" style="display:none;gap:10px;margin-top:6px;">
+            <button id="ypp-wifi-btn" style="padding:9px 16px;border:none;border-radius:6px;background:#eb459e;color:#fff;cursor:pointer;font-size:14px;font-weight:600;">Check your wifi connection</button>
+            <button id="ypp-restart-btn" style="padding:9px 16px;border:none;border-radius:6px;background:#eb459e;color:#fff;cursor:pointer;font-size:14px;font-weight:600;">Restart Yap++</button>
+            <button id="ypp-reset-btn" style="padding:9px 16px;border:none;border-radius:6px;background:#da373c;color:#fff;cursor:pointer;font-size:14px;font-weight:600;">Reset yap++</button>
+        </div>
+    </div>
     <div id="mac-drag-region" aria-hidden="true"></div>
     <div id="windows-controls">
         <button data-action="minimize" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5H10" stroke="currentColor"/></svg></button>
@@ -88,7 +96,8 @@
             yapjsbadge: 'yapjsbadge.png',
             astolfodoodle: 'astolfo_doodle.png',
             gothheart: 'blackheart.png',
-            warnbadge: 'warning.png'
+            warnbadge: 'warning.png',
+            adobadge: 'adobadge.png'
         };
 
         async function loadStartupCode() {
@@ -111,11 +120,50 @@
         let initialStartupCode = loadStartupCode().catch(() => null);
         let retrycount = 0;
         let navigation = 0;
+        const loadingOverlay = document.getElementById('ypp-loading-overlay');
+        const loadingTitle = document.getElementById('ypp-loading-title');
+        const loadingActions = document.getElementById('ypp-loading-actions');
+        const wifiBtn = document.getElementById('ypp-wifi-btn');
+        const restartBtn = document.getElementById('ypp-restart-btn');
+        const resetBtn = document.getElementById('ypp-reset-btn');
+        if (wifiBtn) wifiBtn.onclick = () => window.electronAPI?.openWifiSettings?.();
+        if (restartBtn) restartBtn.onclick = () => window.electronAPI?.restartApp?.();
+        if (resetBtn) resetBtn.onclick = () => window.electronAPI?.resetYapPlus?.();
+        let yapinLoaded = false;
+        let retryInterval = null;
+        const slowTimer = setTimeout(() => {
+            if (yapinLoaded || !loadingOverlay || loadingOverlay.style.display === 'none') return;
+            if (loadingTitle) loadingTitle.textContent = "Okay, that's strange. why hasn't it loaded yet?? If it still doesn't load after 15 seconds then try these:";
+            if (loadingActions) loadingActions.style.display = 'flex';
+            if (!retryInterval) {
+                retryInterval = setInterval(() => {
+                    if (yapinLoaded) {
+                        clearInterval(retryInterval);
+                        retryInterval = null;
+                        return;
+                    }
+                    try { webview.reload(); } catch (e) {}
+                }, 5000);
+            }
+        }, 5000);
+        const hideLoading = () => {
+            yapinLoaded = true;
+            clearTimeout(slowTimer);
+            if (retryInterval) {
+                clearInterval(retryInterval);
+                retryInterval = null;
+            }
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+        };
         webview.addEventListener('did-start-navigation', (event) => {
             if (event.isMainFrame && !event.isInPlace) navigation++;
         });
-        webview.addEventListener('did-finish-load', () => { retrycount = 0; });
+        webview.addEventListener('did-finish-load', () => {
+            retrycount = 0;
+            hideLoading();
+        });
         webview.addEventListener('dom-ready', async () => {
+            hideLoading();
             const documentNavigation = navigation;
             try {
                 void webview.insertCSS(`
@@ -140,12 +188,31 @@
             }
         });
         webview.addEventListener('did-fail-load', (event) => {
-            if (!event.isMainFrame || event.errorCode === -3 || retrycount >= 3) return;
+            if (!event.isMainFrame || event.errorCode === -3) return;
+            if (retrycount >= 3) {
+                let errBox = document.getElementById('ypp-load-error');
+                if (!errBox) {
+                    errBox = document.createElement('div');
+                    errBox.id = 'ypp-load-error';
+                    errBox.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#1e1f22;color:#dbdee1;z-index:9999;';
+                    errBox.innerHTML = `<div style="font-size:16px;font-weight:600;">Failed to load Yappin' (${event.errorDescription || event.errorCode})</div><button id="ypp-retry-btn" style="padding:8px 16px;border:none;border-radius:6px;background:#5865f2;color:#fff;cursor:pointer;font-size:14px;">Retry</button>`;
+                    document.body.appendChild(errBox);
+                    document.getElementById('ypp-retry-btn').onclick = () => {
+                        errBox.remove();
+                        retrycount = 0;
+                        webview.reload();
+                    };
+                }
+                return;
+            }
             retrycount++;
             const failedNavigation = navigation;
             setTimeout(() => {
                 if (failedNavigation === navigation && retrycount > 0) webview.reload();
             }, 2000);
+        });
+        webview.addEventListener('render-process-gone', () => {
+            webview.reload();
         });
 
         webview.setAttribute('src', 'https://www.yapin.gg/?auth=in');

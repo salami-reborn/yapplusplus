@@ -1,10 +1,9 @@
 const custombackground = {
     id: 'custombackground',
     name: 'Custom Background',
-    description: 'Set a custom background and custom theme!!! (Made by: @shizu)',
+    description: 'Set a custom background!!! (Made by: @shizu)',
 
     cssEl: null,
-    themeEl: null,
     observer: null,
     _memUrl: '',
     _urlCache: new Map(),
@@ -43,13 +42,6 @@ const custombackground = {
     setOpacity(v) {
       try { localStorage.setItem('yapplus.bg.opacity', String(v)); } catch (e) {}
       this.apply();
-    },
-    getThemeCss() {
-      try { return localStorage.getItem('yapplus.bg.themecss') || ''; } catch (e) { return ''; }
-    },
-    setThemeCss(v) {
-      try { localStorage.setItem('yapplus.bg.themecss', v); } catch (e) {}
-      this.applyTheme();
     },
     getServerId() {
       const active = document.querySelector('nav.rail .rail-item.active');
@@ -123,7 +115,6 @@ const custombackground = {
       } catch (e) {}
       this.injectCss();
       this.apply();
-      this.applyTheme();
       if (!this.observer) {
         const self = this;
         let lastServer = self.getServerId();
@@ -143,7 +134,6 @@ const custombackground = {
         this.observer = null;
       }
       if (this.cssEl) { this.cssEl.remove(); this.cssEl = null; }
-      if (this.themeEl) { this.themeEl.remove(); this.themeEl = null; }
       document.documentElement.classList.remove('ypp-bg-active');
       const root = document.documentElement.style;
       root.removeProperty('--ypp-bg-image');
@@ -218,15 +208,6 @@ const custombackground = {
       `;
       (document.head || document.documentElement).appendChild(css);
       this.cssEl = css;
-    },
-
-    applyTheme() {
-      if (!this.themeEl) {
-        this.themeEl = document.createElement('style');
-        this.themeEl.id = 'ypp-custom-theme-css';
-        (document.head || document.documentElement).appendChild(this.themeEl);
-      }
-      this.themeEl.textContent = this.getThemeCss();
     },
 
     async apply() {

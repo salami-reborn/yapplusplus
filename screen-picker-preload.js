@@ -1,5 +1,9 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('screenPicker', {
-    select: sourceIndex => ipcRenderer.send('picked-screen', sourceIndex)
+window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-source-index]').forEach((button) => {
+        button.addEventListener('click', () => {
+            ipcRenderer.send('picked-screen', Number(button.dataset.sourceIndex));
+        });
+    });
 });

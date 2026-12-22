@@ -1,54 +1,82 @@
 name: manifest
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: [manifest.json]
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Generate manifest.json
         run: |
-          node - <<'EOF'
+          node <<'EOF'
           const { execSync } = require('child_process');
           const fs = require('fs');
-          const safe = /^(app\.js|main\.js|preload\.js|electron-guards\.js|screen-picker-preload\.js|html\/client\.html|assets\/[^/]+|plugins\/[^/]+|themes\/[^/]+)$/;
+          const safe = /^(app\.js|main\.js|preload\.js|screen-picker-preload\.js|html\/client\.html|assets\/.*|plugins\/.*|themes\/.*)$/;
           const manifest = {};
+
           const out = execSync('git ls-tree -r -z HEAD', { encoding: 'utf8' });
+
           for (const entry of out.split('\0')) {
             const m = entry.match(/^\d+ blob ([0-9a-f]{40})\t([\s\S]+)$/);
-            if (m && safe.test(m[2])) manifest[m[2]] = m[1];
+            if (m && safe.test(m[2])) {
+              manifest[m[2]] = m[1];
+            }
           }
-          const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
-          fs.writeFileSync('manifest.json', JSON.stringify(sorted, null, 1) + '\n');
+
+          const sorted = Object.fromEntries(
+            Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))
+          );
+
+          fs.writeFileSync(
+            'manifest.json',
+            JSON.stringify(sorted, null, 1) + '\n'
+          );
           EOF
 
-      - name: Commit manifest if changed
+      - name: Create or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: chore/update-manifest
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add manifest.json
+
           if git diff --cached --quiet; then
-            echo "No changes to manifest."
+            echo "No manifest changes detected."
             exit 0
           fi
-          
-          git commit -m "update manifest [skip ci]"
-          
-          for i in 1 2 3 4 5; do
-            git pull --rebase origin main
-            if git push origin main; then
-              exit 0
-            fi
-            sleep 2
-          done
-          
-          exit 1
+
+          git checkout -B "$BRANCH_NAME"
+          git commit -m "chore: update manifest.json"
+
+          git push --force-with-lease origin "$BRANCH_NAME"
+
+          PR_URL=$(gh pr list \
+            --head "$BRANCH_NAME" \
+            --base main \
+            --state open \
+            --json url \
+            --jq '.[0].url // ""')
+
+          if [ -z "$PR_URL" ]; then
+            PR_URL=$(gh pr create \
+              --base main \
+              --head "$BRANCH_NAME" \
+              --title "chore: update manifest.json" \
+              --body "Automated manifest update.")
+          fi
+
+          echo "Pull request: $PR_URL"
