@@ -48,6 +48,7 @@
  "plugins/meow.js": "c61d115c2f066d910708316e9d3f2a4a6ed1e15b",
  "plugins/messagelogger.js": "9c1e180e1a17ffe08ca1a54b09a2fc48926ec9e5",
  "plugins/nogifautosend.js": "c8ea4306f0d42c569e9cce100098b3a26f9ef8d4",
+ "plugins/noreadreceipts.js": "3edcbdee3efc2dedf25b2e11ddfb449b4e7ce6d7",
  "plugins/notadere.js": "bf74a5f44247263ceb602ae57787825a3719b0df",
  "plugins/notyping.js": "ec12fb6f636aba1dd9ecbad69aea2ca0faae6f20",
  "plugins/nya.js": "c95be91d520c44527eaa2ec02cb04d4c82a3e2d6",
