@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   force-update:
@@ -19,7 +20,7 @@ jobs:
 
       - name: Check if manifest.json is up to date
         env:
-          FORCE_WITHOUT_MANIFEST: ${{ inputs.force_without_manifest }}
+          force_without_manifest: ${{ inputs.force_without_manifest }}
         run: |
           node - <<'EOF'
           const { execSync } = require('child_process');
@@ -33,7 +34,7 @@ jobs:
           }
           const expected = JSON.stringify(Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))), null, 1) + '\n';
           const current = fs.existsSync('manifest.json') ? fs.readFileSync('manifest.json', 'utf8') : '';
-          if (expected !== current && process.env.FORCE_WITHOUT_MANIFEST !== 'true') {
+          if (expected !== current && process.env.force_without_manifest !== 'true') {
             console.error('Hey dude salami, the manifest is NOT up to date twinn! Run the manifest workflow first, or re-run with "Yes twinn" checked.');
             process.exit(1);
           }
@@ -52,24 +53,38 @@ jobs:
           fs.writeFileSync('forceupdates', JSON.stringify(payload, null, 2) + '\n');
           EOF
 
-      - name: Commit and push forceupdates
+      - name: Create or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          branch_name: chore/force-update
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add forceupdates
+
           if git diff --cached --quiet; then
             echo "No changes to forceupdates."
             exit 0
           fi
 
+          git checkout -B "$branch_name"
           git commit -m "call force update [skip ci]"
+          git push --force origin "$branch_name"
 
-          for i in 1 2 3 4 5; do
-            git pull --rebase origin main
-            if git push origin main; then
-              exit 0
-            fi
-            sleep 2
-          done
+          pr_url=$(gh pr list \
+            --head "$branch_name" \
+            --base main \
+            --state open \
+            --json url \
+            --jq '.[0].url // ""')
 
-          exit 1
+          if [ -z "$pr_url" ]; then
+            pr_url=$(gh pr create \
+              --base main \
+              --head "$branch_name" \
+              --title "call force update" \
+              --body "Automated force update.")
+          fi
+
+          echo "Pull request: $pr_url"
