@@ -217,11 +217,11 @@
         'min-height: 20px',
         'word-break: break-word'
       ].join(';');
-      preview.textContent = transformText('Yeah man, Salami is just so handsome and humble <@someone>', current);
+      preview.textContent = transformText('Yeah man, Salami is just so handsome and humble', current);
 
       select.onchange = () => {
         localStorage.setItem(STORAGE_KEY, select.value);
-        preview.textContent = transformText('Yeah man, Salami is just so handsome and humble <@someone>', select.value);
+        preview.textContent = transformText('Yeah man, Salami is just so handsome and humble', select.value);
       };
 
       overlay.onclick = (e) => {
