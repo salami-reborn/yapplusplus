@@ -1,4 +1,3 @@
-// todo: choose by hexedecimals
 (() => {
   const FONTS = {
     normal: {
@@ -65,6 +64,7 @@
     }
   };
   const STORAGE_KEY = 'yapplus.fontchanger.font';
+
   function getSelectedFont() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved && FONTS[saved] ? saved : 'bold_sans';
@@ -88,7 +88,9 @@
   function transformText(text, fontKey) {
     const font = FONTS[fontKey];
     if (!font || (!font.upper && !font.lower)) return text;
-    return text.replace(/(https?:\/\/\S+)|([A-Za-z0-9])/g, (match, url, ch) => {
+
+    return text.replace(/(<[^>]*>)|(https?:\/\/\S+)|([A-Za-z0-9])/g, (match, mention, url, ch) => {
+      if (mention) return mention;
       if (url) return url;
       return convertChar(ch, font);
     });
@@ -194,6 +196,7 @@
         '-webkit-appearance: none',
         'box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15)'
       ].join(';');
+
       for (const [key, font] of Object.entries(FONTS)) {
         const opt = document.createElement('option');
         opt.value = key;
@@ -203,6 +206,7 @@
         if (key === current) opt.selected = true;
         select.appendChild(opt);
       }
+
       const preview = document.createElement('div');
       preview.style.cssText = [
         `background: ${colors.surface}`,
@@ -213,11 +217,11 @@
         'min-height: 20px',
         'word-break: break-word'
       ].join(';');
-      preview.textContent = transformText('Yeah man, Salami is just so handsome and humble', current);
+      preview.textContent = transformText('Yeah man, Salami is just so handsome and humble <@someone>', current);
 
       select.onchange = () => {
         localStorage.setItem(STORAGE_KEY, select.value);
-        preview.textContent = transformText('Yeah man, Salami is just so handsome and humble', select.value);
+        preview.textContent = transformText('Yeah man, Salami is just so handsome and humble <@someone>', select.value);
       };
 
       overlay.onclick = (e) => {
@@ -226,14 +230,17 @@
           this._modal = null;
         }
       };
+
       card.append(header, select, preview);
       overlay.appendChild(card);
       document.body.appendChild(overlay);
       this._modal = overlay;
     },
+
     settings() {
       this.openSettings();
     },
+
     _injectButton() {
       if (this._btn && this._btn.isConnected) return;
       const composer = document.querySelector('.composer-box, .composer');
