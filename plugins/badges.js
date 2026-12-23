@@ -230,6 +230,7 @@
             fanumtaxxbadge('a1931ee7-78a9-4e65-8df3-1324538d70b8', 'This person is in federal custody by the American Federal Bureau of Investigation.', A.warnbadge || '');
             fanumtaxxbadge('6b45c552-5bd0-4899-854b-02f4f484b7d6', 'Gay femboy', A.astolfodoodle || '');
             fanumtaxxbadge('f1e42d68-12a0-43b0-956d-ed5b9f8fb9f2', 'Ado1024imokenp', A.adobadge || '');
+            fanumtaxxbadge('a9ff045a-77ce-406a-a6ad-83b82f6b56b3', 'Bestest CH', A.bestestch || '');
 
             if (!this.origFetch) this.origFetch = window.fetch;
             const origFetch = this.origFetch;
