@@ -193,6 +193,7 @@ const aboutpanelid = 'yapplus-about-panel';
     yaplay: { title: 'Yaplay', render: renderYaplaySettings },
     signature: { title: 'Signature', render: renderSignatureSettings },
     fontchanger: { title: 'Message Font Changer', render: renderFontChangerSettings },
+    incrediblygay: { title: 'Incredibly Gay', render: renderGaySettings },
   };
 
   function renderCustomThemeSettings(body) {
@@ -207,6 +208,19 @@ const aboutpanelid = 'yapplus-about-panel';
       cssinput.value = window.customtheme.getThemeCss();
       cssinput.addEventListener('input', () => window.customtheme.setThemeCss(cssinput.value));
     }
+  }
+
+   function renderGaySettings(body) {
+    const key = 'yapplus.incrediblygay.sign';
+    body.innerHTML = `
+      <label style="display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:600;">
+        Sign messages with STAY GAY AND SLAY
+        <input type="checkbox">
+      </label>
+    `;
+    const input = body.querySelector('input');
+    input.checked = localStorage.getItem(key) !== '0';
+    input.addEventListener('change', () => localStorage.setItem(key, input.checked ? '1' : '0'));
   }
 
   function renderFontChangerSettings(body) {
@@ -1325,12 +1339,49 @@ const aboutpanelid = 'yapplus-about-panel';
     const nav = document.querySelector('.settings-nav');
     const main = document.querySelector('.settings-main');
     if (!nav || !main) return;
+    currentMode = null;
+
+    // Mobile settings use a single visible pane and a separate header.
+    function openMobilePanel(title, trigger) {
+      const phone = nav.closest('.settings-phone');
+      if (!phone || !phone.contains(main)) return;
+      const head = phone.querySelector('.settings-phone-head');
+      const heading = head?.querySelector('h2');
+      if (!head || !heading) return;
+      const oldTitle = heading.textContent;
+      const oldNavHidden = nav.hidden;
+      const oldMainHidden = main.hidden;
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'settings-back';
+      back.setAttribute('aria-label', 'Back');
+      back.textContent = '‹';
+      back.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        currentMode = null;
+        main.replaceChildren();
+        nav.hidden = oldNavHidden;
+        main.hidden = oldMainHidden;
+        heading.textContent = oldTitle;
+        trigger.classList.remove('active');
+        back.remove();
+        trigger.focus();
+      });
+      head.insertBefore(back, heading);
+      heading.textContent = title;
+      nav.hidden = true;
+      main.hidden = false;
+      main.scrollTop = 0;
+      back.focus();
+    }
+
 
     const observer = new MutationObserver(() => {
       if (currentMode === 'settings' && !document.getElementById(settingspanelid) && main.innerHTML === '') {
         safebuild(buildsettingspanel, main);
       } else if (currentMode === 'plugins' && !document.getElementById(panelid) && main.innerHTML === '') {
-        safebuild(buildpanel, main);
+        safebuild(buildpluginspanel, main);
       } else if (currentMode === 'themes' && !document.getElementById(themespanelid) && main.innerHTML === '') {
         safebuild(buildthemespanel, main);
       } else if (currentMode === 'custom' && !document.getElementById(custompanelid) && main.innerHTML === '') {
@@ -1359,6 +1410,7 @@ const aboutpanelid = 'yapplus-about-panel';
       aboutbtn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildaboutpanel, main);
+      openMobilePanel('Yap++', aboutbtn);
     });
     nav.appendChild(aboutbtn);
 
@@ -1372,6 +1424,7 @@ const aboutpanelid = 'yapplus-about-panel';
       btn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildpluginspanel, main);
+      openMobilePanel('Plugins', btn);
     });
     nav.appendChild(btn);
 
@@ -1385,13 +1438,14 @@ const aboutpanelid = 'yapplus-about-panel';
       themesbtn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildthemespanel, main);
+      openMobilePanel('Themes', themesbtn);
     });
     nav.appendChild(themesbtn);
 
     const settingsbtn = document.createElement('button');
     settingsbtn.id = navsettingsid;
     settingsbtn.innerHTML = `${SVGS.settings} <span>Settings</span>`;
-    settingsbtn.addEventListener('pointerdown', (e) => {
+    settingsbtn.addEventListener(nav.closest('.settings-phone') ? 'click' : 'pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
       currentMode = 'settings';
@@ -1399,13 +1453,14 @@ const aboutpanelid = 'yapplus-about-panel';
       settingsbtn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildsettingspanel, main);
+      openMobilePanel('Settings', settingsbtn);
     }, true);
     nav.appendChild(settingsbtn);
 
     const custombtn = document.createElement('button');
     custombtn.id = navcustomid;
     custombtn.innerHTML = `${SVGS.code} <span>Custom Plugins</span>`;
-    custombtn.addEventListener('pointerdown', (e) => {
+    custombtn.addEventListener(nav.closest('.settings-phone') ? 'click' : 'pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
       currentMode = 'custom';
@@ -1413,6 +1468,7 @@ const aboutpanelid = 'yapplus-about-panel';
       custombtn.classList.add('active');
       main.innerHTML = '';
       safebuild(buildcustompanel, main);
+      openMobilePanel('Custom Plugins', custombtn);
     }, true);
     nav.appendChild(custombtn);
     customnavbtn = custombtn;
