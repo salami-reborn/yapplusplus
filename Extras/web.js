@@ -5,18 +5,9 @@
   const repo = 'yapplusplus';
   const branch = 'main';
   const rawbase = 'https://raw.githubusercontent.com/' + owner + '/' + repo + '/' + branch + '/';
+  const treeurl = 'https://api.github.com/repos/' + owner + '/' + repo + '/git/trees/' + branch + '?recursive=1';
   const cachekey = 'yapplus.webcache';
-  const aliases = {
-    staff: 'Staffcontrib.png',
-    helper: 'Helper.png',
-    vim: 'Vim.png',
-    potato: 'Cutepotato.png',
-    whitebox: 'whiteboxbadgeidkwhy.png',
-    sigma: 'Hefeelsverysigma.png',
-    chud: 'CERTIFIEDCHUD.png',
-    yppIcon: 'yppIcon.png',
-    yapjsbadge: 'yapjsbadge.png'
-  };
+  const aliaspath = 'assets/aliases.json';
   const mimes = {
     png: 'image/png',
     jpg: 'image/jpeg',
@@ -28,39 +19,12 @@
   };
 
   const assetpattern = new RegExp('^assets/[^/]+\\.(' + Object.keys(mimes).join('|') + ')$', 'i');
+  const pluginpattern = /^plugins\/[^\/]+\.js$/;
+  const themepattern = /^themes\/[^\/]+\.css$/;
   const store = window.__yapplusstore || (window.__yapplusstore = { text: {}, assets: {}, manifest: {}, etag: '' });
   const filecache = {};
   let injected = [];
   let madeelectron = false;
-  const FALLBACK_PLUGINS = [
-    'plugins/0core.js', 'plugins/1menu.js', 'plugins/nya.js',
-    'plugins/permissionviewer.js', 'plugins/reverseimagesearch.js',
-    'plugins/emojimarkdowncopy.js', 'plugins/quickmention.js',
-    'plugins/custombackground.js', 'plugins/messagelogger.js',
-    'plugins/draftsave.js', 'plugins/badges.js', 'plugins/developervariables.js',
-    'plugins/memberamount.js', 'plugins/Localnicknames.js', 'plugins/yaplay.js'
-  ];
-  const FALLBACK_THEMES = [
-    'themes/AnticBlue.css', 'themes/Stuff.css', 'themes/amoled.css',
-    'themes/catppuccin_animated.css', 'themes/catppuccin_frappe.css',
-    'themes/catppuccin_mocha.css', 'themes/catppucin_macchiato.css',
-    'themes/contrast_demon.css', 'themes/cursed.css', 'themes/dirt.css',
-    'themes/disrespect.css', 'themes/everforest.css', 'themes/eyegasm.css',
-    'themes/futuristic_dark.css', 'themes/futuristic_light.css',
-    'themes/gruvboxdark.css', 'themes/jellyfish.css', 'themes/jungleberry.css',
-    'themes/lavender.css', 'themes/lemon_light.css', 'themes/matrix.css',
-    'themes/mrrobot_larp.css', 'themes/productivityPro.css', 'themes/purple_haze.css',
-    'themes/retro95.css', 'themes/rosepine.css', 'themes/sad_sky.css',
-    'themes/simplekawaii.css', 'themes/solarized.css', 'themes/squircly.css',
-    'themes/tokyonight.css', 'themes/vampire.css', 'themes/victory_oled.css',
-    'themes/whattheactual.css'
-  ];
-  const FALLBACK_ASSETS = [
-    'assets/Staffcontrib.png', 'assets/Helper.png', 'assets/Vim.png',
-    'assets/Cutepotato.png', 'assets/whiteboxbadgeidkwhy.png',
-    'assets/Hefeelsverysigma.png', 'assets/CERTIFIEDCHUD.png',
-    'assets/yppIcon.png', 'assets/yapjsbadge.png'
-  ];
 
   function note(msg, bad) {
     try {
@@ -92,22 +56,43 @@
       }));
     } catch (e) {}
   }
-  async function fetchManifest() {
+
+  async function fetchtree() {
+    try {
+      const r = await fetch(treeurl, { cache: 'no-cache' });
+      if (!r.ok) return null;
+      const data = await r.json();
+      if (data.truncated || !Array.isArray(data.tree)) return null;
+      const listing = {};
+      data.tree.forEach((item) => {
+        if (item.type === 'blob') listing[item.path] = item.sha;
+      });
+      return listing;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function fetchmanifest() {
     try {
       const r = await fetch(rawbase + 'manifest.json' + '?t=' + Date.now());
       if (!r.ok) return null;
       return await r.json();
-    } catch (e) { return null; }
+    } catch (e) {
+      return null;
+    }
   }
 
-  async function gettree() {
-    const manifest = await fetchManifest();
-    if (manifest && typeof manifest === 'object' && Object.keys(manifest).length > 0) {
-      store.manifest = manifest;
-      return Object.keys(manifest).map((path) => ({ path, sha: manifest[path] || '' }));
+  async function getlisting() {
+    for (const source of [fetchtree, fetchmanifest]) {
+      const listing = await source();
+      if (listing && typeof listing === 'object' && Object.keys(listing).length) return listing;
     }
-    const files = [...FALLBACK_PLUGINS, ...FALLBACK_THEMES, ...FALLBACK_ASSETS];
-    return files.map((path) => ({ path, sha: '' }));
+    return null;
+  }
+
+  function toentries(listing) {
+    return Object.keys(listing).map((path) => ({ path, sha: listing[path] || '' }));
   }
 
   async function fetchfile(entry) {
@@ -130,7 +115,6 @@
 
   async function gettext(entry) {
     const key = entry.sha || entry.path;
-    // Cache hit — no network needed at all (bypasses rate limits completely for unchanged files)
     if (store.text[key] !== undefined) return store.text[key];
     const r = await fetchfile(entry);
     const text = await r.text();
@@ -157,6 +141,16 @@
     const url = await todataurl(new Blob([blob], { type: mimefor(entry.path) }));
     store.assets[key] = url;
     return url;
+  }
+
+  async function getaliases(entries) {
+    const entry = entries.find((f) => f.path === aliaspath);
+    if (!entry) return {};
+    try {
+      return JSON.parse(await gettext(entry)) || {};
+    } catch (e) {
+      return {};
+    }
   }
 
   function byname(a, b) {
@@ -212,47 +206,38 @@
     }
     window.__yapplusweb = false;
   }
-  async function doUpdate() {
-    const manifest = await fetchManifest();
-    if (!manifest || typeof manifest !== 'object' || Object.keys(manifest).length === 0) {
-      return { success: false, error: 'could not fetch manifest from github' };
+
+  async function doupdate() {
+    const listing = await getlisting();
+    if (!listing) {
+      return { success: false, error: 'could not fetch file list from github' };
     }
-    const relevant = Object.keys(manifest).filter((p) =>
-      /^(plugins\/[^\/]+\.js|themes\/[^\/]+\.css|assets\/[^/]+\.(png|jpg|jpeg|gif|webp|svg|ico))$/i.test(p)
+    const entries = toentries(listing).filter((f) =>
+      pluginpattern.test(f.path) || themepattern.test(f.path) || assetpattern.test(f.path) || f.path === aliaspath
     );
     let updated = 0;
     const failed = [];
 
-    for (const path of relevant) {
-      const sha = manifest[path] || '';
-      const key = sha || path;
-      const alreadyHas = store.text[key] !== undefined || store.assets[key] !== undefined;
-      if (alreadyHas && store.manifest[path] === sha) continue; // unchanged, skip entirely
+    for (const entry of entries) {
+      const key = entry.sha || entry.path;
+      const cached = store.text[key] !== undefined || store.assets[key] !== undefined;
+      if (cached && store.manifest[entry.path] === entry.sha) continue;
 
       try {
-        if (path.endsWith('.js') || path.endsWith('.css')) {
-          const entry = { path, sha };
-          const text = await gettext(entry);
-          store.text[key] = text;
-          store.manifest[path] = sha;
-          updated++;
-        } else if (assetpattern.test(path)) {
-          const entry = { path, sha };
-          const url = await getasset(entry);
-          store.assets[key] = url;
-          store.manifest[path] = sha;
-          updated++;
-        }
+        if (assetpattern.test(entry.path)) await getasset(entry);
+        else await gettext(entry);
+        store.manifest[entry.path] = entry.sha;
+        updated++;
       } catch (e) {
-        failed.push(path);
+        failed.push(entry.path);
       }
     }
     for (const path of Object.keys(store.manifest)) {
-      if (!(path in manifest)) {
-        delete store.manifest[path];
-        const sha = store.manifest[path];
-        if (sha) { delete store.text[sha]; delete store.assets[sha]; }
-      }
+      if (path in listing) continue;
+      const key = store.manifest[path] || path;
+      delete store.text[key];
+      delete store.assets[key];
+      delete store.manifest[path];
     }
 
     persist();
@@ -267,8 +252,6 @@
     };
 
     const saved = readsaved();
-    if (!store.tree && saved.tree) {
-    }
     Object.keys(saved.text || {}).forEach((key) => {
       if (!(key in store.text)) store.text[key] = saved.text[key];
     });
@@ -280,9 +263,12 @@
     });
     if (saved.etag) store.etag = saved.etag;
 
-    const tree = await gettree();
-    const pluginentries = tree.filter((f) => /^plugins\/[^\/]+\.js$/.test(f.path)).sort((a, b) => byname(a.path, b.path));
-    const themeentries = tree.filter((f) => /^themes\/[^\/]+\.css$/.test(f.path));
+    const listing = await getlisting();
+    if (listing) store.manifest = listing;
+    const tree = toentries(store.manifest);
+    if (!tree.length) throw new Error('could not get the file list. github may be rate limiting you for a few min.');
+    const pluginentries = tree.filter((f) => pluginpattern.test(f.path)).sort((a, b) => byname(a.path, b.path));
+    const themeentries = tree.filter((f) => themepattern.test(f.path));
     const assetentries = tree.filter((f) => assetpattern.test(f.path));
     const failed = [];
     const themes = {};
@@ -322,15 +308,16 @@
             return null;
           }
         })
-      )
+      ),
+      getaliases(tree)
     ]);
 
     const sources = loaded[2].filter((s) => s !== null);
     if (!sources.length) throw new Error('no plugins could be loaded. github may be rate limiting you for a few min.');
     persist();
 
-    Object.keys(aliases).forEach((key) => {
-      if (filecache[aliases[key]]) assets[key] = filecache[aliases[key]];
+    Object.entries(loaded[3]).forEach(([key, file]) => {
+      if (filecache[file]) assets[key] = filecache[file];
     });
     window.YapPlusAssets = assets;
 
@@ -341,7 +328,7 @@
         getAsset: async (name) => filecache[name] || null,
         getThemes: async () => themes,
         getPreloadPath: () => '',
-        update: async () => doUpdate(),
+        update: async () => doupdate(),
         restartApp: () => location.reload(),
         saveCustomPlugin: async () => ({ success: false, error: 'not supported in the web version' }),
         openExternal: async (url) => {
@@ -370,23 +357,23 @@
     } finally {
       (async () => {
         try {
-          const res = await fetch('https://raw.githubusercontent.com/salami-reborn/yapplusplus/main/forceupdates?t=' + Date.now(), { cache: 'no-store' });
+          const res = await fetch(rawbase + 'forceupdates?t=' + Date.now(), { cache: 'no-store' });
           if (!res.ok) return;
           const data = await res.json();
           if (!data || typeof data !== 'object') return;
-          let forceEpoch = Number(data.epoch);
-          if (!Number.isFinite(forceEpoch) || forceEpoch <= 0) {
+          let forceepoch = Number(data.epoch);
+          if (!Number.isFinite(forceepoch) || forceepoch <= 0) {
             const parsed = Date.parse(data.updatedAt);
             if (!Number.isFinite(parsed) || parsed <= 0) return;
-            forceEpoch = parsed;
+            forceepoch = parsed;
           }
-          const lastApplied = Number(localStorage.getItem('yapplus.web.forceupdate') || '0');
-          if (Number.isFinite(lastApplied) && forceEpoch <= lastApplied) return;
+          const lastapplied = Number(localStorage.getItem('yapplus.web.forceupdate') || '0');
+          if (Number.isFinite(lastapplied) && forceepoch <= lastapplied) return;
           if (window.electronAPI && window.electronAPI.update) {
             const result = await window.electronAPI.update();
             if (result && result.success) {
-              localStorage.setItem('yapplus.web.forceupdate', String(forceEpoch));
-              if (result.updated > 0) {
+              localStorage.setItem('yapplus.web.forceupdate', String(forceepoch));
+              if (result.count > 0) {
                 note('Yap++ has updated, Relaunch for them to take effect :D');
               }
             }

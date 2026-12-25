@@ -8,8 +8,8 @@
     _pauseVideos(root) {
       if (!root || !(root instanceof Element || root instanceof Document)) return;
       const videos = root instanceof HTMLVideoElement ? [root] : root.querySelectorAll('video');
-      for (const v of videos) {
-        try { v.pause(); } catch (e) {}
+      for (const video of videos) {
+        try { video.pause(); } catch (e) {}
       }
     },
     start(context) {
