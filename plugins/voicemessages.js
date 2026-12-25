@@ -165,7 +165,7 @@ const customvoice = {
       const request = new XMLHttpRequest();
       request.open('POST', 'https://api.yapper.website/rest/v1/messages?select=*');
       request.withCredentials = false;
-      request.setRequestHeader('apikey', window.__yapAnonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmt1cXpkZHd2dGRvanpnbWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk0ODgsImV4cCI6MjEwNzIxNTQ4OH0.kMZcUf8DgMrYFNGtMPW9SGja2m1cRdMq5WJv5XBNgCU');
+      request.setRequestHeader('apikey', window.__yapAnonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmt1cXpkZHd2dGRvanpnbWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk0ODgsImV4cCI6MjEwNzIxNTQ4OH0.kMZcUf8DgMrYFNGtMPW9SGja2m1cRdMq5WJv5XBNgCU'); // i know some skids are probably about to be happy about seeing this, but this is a public anon key. everyone has it.
       request.setRequestHeader('Authorization', 'Bearer ' + session.token);
       request.setRequestHeader('Content-Profile', 'public');
       request.setRequestHeader('Content-Type', 'application/json');
