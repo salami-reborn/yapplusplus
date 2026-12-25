@@ -1,4 +1,33 @@
+(() => {
 if (!window._imnotadereStarted) window._imnotadereStarted = false;
+
+function hasOnlyLink(content) {
+  const text = content.trim();
+  if (!text) return false;
+  const unwrapped = text.replace(/^<|>$/g, '');
+  return /^(?:https?:\/\/|www\.)[^\s]+$/i.test(unwrapped);
+}
+
+function transformText(content) {
+  if (content.startsWith('H-HMNPH.. ')) {
+    content = content.slice('H-HMNPH.. '.length);
+  }
+  let words = content.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return content;
+  const parts = words.map(word => {
+    if (/^(?:https?:\/\/|www\.)/i.test(word)) return word;
+    const first = word.charAt(0);
+    if (first === ':' || first === ';' || first === '%' || /[0-9]/.test(first)) return word;
+    if (/[A-Za-z]/.test(first)) return first + '-' + word;
+    return word;
+  });
+  return 'H-HMNPH.. ' + parts.join(' ');
+}
+
+function transformAroundLinks(content) {
+  if (hasOnlyLink(content)) return content;
+  return transformText(content);
+}
 
 window.PluginHost.register({
   id: 'imnotadere',
@@ -8,24 +37,7 @@ window.PluginHost.register({
     if (window._imnotadereStarted) return;
     window._imnotadereStarted = true;
     window.PluginHost.addFetchTransformer('imnotadere', function(content) {
-      if (content.startsWith('H-HMNPH.. ')) {
-        content = content.slice('H-HMNPH.. '.length);
-      }
-      let words = content.trim().split(/\s+/).filter(Boolean);
-      if (!words.length) return content;
-      const parts = [];
-      for (let i = 0; i < words.length; i++) {
-        const word = words[i];
-        const first = word.charAt(0);
-        if (first === ':' || first === ';' || first === '%' || /[0-9]/.test(first)) {
-          parts.push(word);
-        } else if (first.match(/[A-Za-z]/)) {
-          parts.push(first + '-' + word);
-        } else {
-          parts.push(word);
-        }
-      }
-      return 'H-HMNPH.. ' + parts.join(' ');
+      return transformAroundLinks(content);
     });
   },
   stop() {
@@ -33,3 +45,4 @@ window.PluginHost.register({
     window.PluginHost.removeFetchTransformer('imnotadere');
   }
 });
+})();
