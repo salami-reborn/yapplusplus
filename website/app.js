@@ -1,13 +1,6 @@
 const OWNER = "salami-reborn";
 const REPO = "yapplusplus";
 const RELEASES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=100`;
-const platformSpecs = [
-  { key: "windows", label: "WINDOWS", asset: "YapPlusPlus-windows-x64.exe", detail: "Windows · 64-bit" },
-  { key: "mac-arm", label: "MACOS · APPLE SILICON", asset: "YapPlusPlus-macos-arm64.zip", detail: "macOS · Apple Silicon" },
-  { key: "mac-intel", label: "MACOS · INTEL", asset: "YapPlusPlus-macos-x64.zip", detail: "macOS · Intel" },
-  { key: "linux", label: "LINUX", asset: "YapPlusPlus-linux-x64.AppImage", detail: "Linux · 64-bit" },
-];
-
 function safeInlineMarkdown(value) {
   const escaped = value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   return escaped
@@ -37,15 +30,9 @@ function releaseBody(markdown) {
 }
 
 function renderDownloads(release) {
-  const container = document.querySelector("#platforms");
-  const assets = new Map((release?.assets || []).map((asset) => [asset.name, asset.browser_download_url]));
-  container.innerHTML = platformSpecs.map((platform) => {
-    const url = assets.get(platform.asset);
-    const action = url
-      ? `<a class="button button-dark" href="${url}" aria-label="Download Yap++ for ${platform.detail}">Download <span aria-hidden="true">↓</span></a>`
-      : `<a class="button button-dark" href="${release?.html_url || `https://github.com/${OWNER}/${REPO}/releases`}" aria-label="Find the Yap++ ${platform.detail} build on GitHub">View release <span aria-hidden="true">↗</span></a>`;
-    return `<article class="platform"><span>${platform.label}</span><b>${platform.detail}</b>${action}</article>`;
-  }).join("");
+  const link = document.querySelector("#download-link");
+  link.href = release?.html_url || `https://github.com/${OWNER}/${REPO}/releases/latest`;
+  link.textContent = release ? `Download latest release · ${release.tag_name} ↓` : "Download latest release ↗";
 }
 
 function renderReleases(releases) {
@@ -74,8 +61,7 @@ async function loadReleases() {
     const published = releases.filter((release) => !release.draft);
     const latest = published.find((release) => !release.prerelease) || published[0];
     if (!latest) throw new Error("No published release found");
-    document.querySelector("#hero-version").textContent = `LATEST RELEASE · ${latest.tag_name} · ${new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" }).format(new Date(latest.published_at))}`;
-    document.querySelector("#download-version").textContent = `LATEST · ${latest.tag_name}`;
+    document.querySelector("#hero-version").textContent = `Latest release: ${latest.tag_name} · ${new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" }).format(new Date(latest.published_at))}`;
     renderDownloads(latest);
     renderReleases(published);
   } catch (error) {

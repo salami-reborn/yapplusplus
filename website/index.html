@@ -3,94 +3,69 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f1e7" />
-    <meta name="description" content="Yap++ is a playful client modification for Yapper. Download the latest release and see what’s new." />
-    <title>Yap++ — make Yapper yours</title>
+    <meta name="theme-color" content="#252525" />
+    <meta name="description" content="Yap++ — the cutest client modification for Yapper." />
+    <title>Yap++ — the cutest client mod for Yapper</title>
     <link rel="icon" href="assets/yppIcon.png" type="image/png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <script src="app.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="topbar wrap">
+    <header class="site-header wrap">
       <a class="brand" href="#top" aria-label="Yap++ home"><img src="assets/yppIcon.png" alt="Yap++" /></a>
       <nav aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#releases">What’s new</a>
-        <a class="nav-github" href="https://github.com/salami-reborn/yapplusplus" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="#features">Features</a>
+        <a href="#releases">Changelog</a>
+        <a href="https://github.com/salami-reborn/yapplusplus" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
     <main id="main">
-      <section class="hero wrap" id="top">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> THE LITTLE MOD WITH BIG YAP ENERGY</p>
-          <h1>Make<br />Yapper <span>yours.</span></h1>
-          <p class="hero-lede">A cute, community-made client mod that lets you make Yapper feel more like you.</p>
-          <div class="hero-actions">
-            <a class="button button-dark" href="#download">Get Yap++ <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="#releases">See what’s new <span aria-hidden="true">↘</span></a>
+      <section class="hero" id="top">
+        <img class="hero-logo" src="assets/yppIcon.png" alt="Yap++" />
+        <h1>The cutest client modification for Yapper</h1>
+        <p>Make Yapper yours with themes and plugins.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" id="download-link" href="https://github.com/salami-reborn/yapplusplus/releases/latest" target="_blank" rel="noreferrer">Download latest release <span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href="https://github.com/salami-reborn/yapplusplus" target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="version" id="hero-version" aria-live="polite">Loading latest release…</p>
+      </section>
+
+      <section class="features wrap" id="features" aria-label="Yap++ features">
+        <article class="feature">
+          <h2>Themes</h2>
+          <p>Change the look of your Yap++ client.</p>
+        </article>
+        <article class="feature">
+          <h2>Plugins</h2>
+          <p>Choose the extras you want to use.</p>
+        </article>
+        <article class="feature">
+          <h2>Desktop builds</h2>
+          <p>Downloads are available for Windows, macOS, and Linux.</p>
+        </article>
+      </section>
+
+      <section class="releases wrap" id="releases">
+        <div class="section-heading">
+          <div>
+            <h2>Changelog</h2>
+            <p>Release notes from GitHub.</p>
           </div>
-          <p class="release-kicker" id="hero-version">Checking the latest release…</p>
+          <a class="all-releases" href="https://github.com/salami-reborn/yapplusplus/releases" target="_blank" rel="noreferrer">All releases <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-art" aria-label="Yap++ logo illustration">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <span class="spark spark-one">✳</span><span class="spark spark-two">✦</span>
-          <img src="assets/yppIcon.png" alt="" />
-          <span class="sticker">YOUR CHAT.<br />YOUR RULES.</span>
-          <span class="art-caption">EST. FOR THE YAPPERS</span>
-        </div>
-        <a class="scroll-cue" href="#about"><span></span> SCROLL A LITTLE</a>
-      </section>
-
-      <section class="ticker" aria-label="Yap++ features">
-        <div class="ticker-track"><span>MAKE IT YOURS</span><i>✳</i><span>MORE YAP</span><i>✳</i><span>LESS BORING</span><i>✳</i><span>MAKE IT YOURS</span><i>✳</i><span>MORE YAP</span><i>✳</i><span>LESS BORING</span><i>✳</i></div>
-      </section>
-
-      <section class="about wrap section-pad" id="about">
-        <div class="section-label"><span>01 / A LITTLE INTRO</span><span>BUILT FOR YAPPERS</span></div>
-        <div class="about-grid">
-          <h2>Yapper,<br />with a <span>twist.</span></h2>
-          <div class="about-copy">
-            <p>Yap++ is a client modification for Yapper, made to give your chat a little more personality. Add plugins, switch up the look, and make the app feel like your own.</p>
-            <a class="under-link" href="https://github.com/salami-reborn/yapplusplus" target="_blank" rel="noreferrer">Made in the open on GitHub <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div class="feature-strip">
-          <div><span class="feature-no">01</span><h3>Your style</h3><p>A whole bunch of themes, from cozy to full-on chaos.</p></div>
-          <div><span class="feature-no">02</span><h3>Your plugins</h3><p>Pick the extras you want. Keep your setup yours.</p></div>
-          <div><span class="feature-no">03</span><h3>Made together</h3><p>Open source, community shaped, always evolving.</p></div>
-        </div>
-      </section>
-
-      <section class="download section-pad" id="download">
-        <div class="wrap">
-          <div class="section-label"><span>02 / GET THE APP</span><span id="download-version">LATEST RELEASE</span></div>
-          <div class="download-head"><h2>Ready to<br /><span>make a little noise?</span></h2><p>Choose your download below. Your platform’s latest build comes straight from GitHub Releases.</p></div>
-          <div class="platforms" id="platforms" aria-live="polite">
-            <div class="platform loading-card"><span>WINDOWS</span><b>Finding the latest build…</b></div>
-            <div class="platform loading-card"><span>MACOS · APPLE SILICON</span><b>Finding the latest build…</b></div>
-            <div class="platform loading-card"><span>MACOS · INTEL</span><b>Finding the latest build…</b></div>
-            <div class="platform loading-card"><span>LINUX</span><b>Finding the latest build…</b></div>
-          </div>
-          <p class="release-footnote">Looking for another version? <a href="https://github.com/salami-reborn/yapplusplus/releases" target="_blank" rel="noreferrer">Browse all releases on GitHub ↗</a></p>
-        </div>
-      </section>
-
-      <section class="releases wrap section-pad" id="releases">
-        <div class="section-label"><span>03 / THE LATEST YAP</span><a href="https://github.com/salami-reborn/yapplusplus/releases" target="_blank" rel="noreferrer">ALL RELEASES ↗</a></div>
-        <div class="release-heading"><h2>Fresh from<br />the <span>release page.</span></h2><p>Updates and release notes, fetched right from GitHub.</p></div>
-        <div id="release-list" class="release-list" aria-live="polite"><p class="release-loading">Fetching the latest Yap++ updates…</p></div>
+        <div id="release-list" class="release-list" aria-live="polite"><p class="release-loading">Loading release notes…</p></div>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="wrap footer-inner"><a href="#top" class="footer-brand"><img src="assets/yppIcon.png" alt="" /> Yap++</a><p>A little more you in every yap.</p><div class="footer-links"><a href="https://github.com/salami-reborn/yapplusplus" target="_blank" rel="noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></div>
-      <div class="wrap footer-bottom"><span>YAP++ · OPEN SOURCE · MADE WITH THE COMMUNITY</span><span>NOT AFFILIATED WITH YAPPER</span></div>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <a class="footer-brand" href="#top"><img src="assets/yppIcon.png" alt="" /> Yap++</a>
+        <a href="https://github.com/salami-reborn/yapplusplus" target="_blank" rel="noreferrer">Open source on GitHub ↗</a>
+      </div>
     </footer>
-    <noscript><p class="noscript">Enable JavaScript to load current downloads and release notes from GitHub.</p></noscript>
+    <noscript><p class="noscript">Enable JavaScript to load current release notes from GitHub.</p></noscript>
   </body>
 </html>
