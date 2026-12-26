@@ -44,7 +44,8 @@ function renderReleases(releases) {
   container.innerHTML = releases.map((release, index) => {
     const date = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" }).format(new Date(release.published_at || release.created_at));
     const title = release.name || release.tag_name;
-    return `<article class="release-item"><div class="release-meta"><strong>${index === 0 ? "LATEST · " : ""}${release.tag_name}</strong>${date}${release.prerelease ? " · PRE-RELEASE" : ""}</div><div class="release-content"><h3>${title.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char])}</h3>${releaseBody(release.body)}</div><a class="release-link" href="${release.html_url}" target="_blank" rel="noreferrer">OPEN RELEASE ↗</a></article>`;
+    const safeTitle = title.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    return `<details class="release-item"${index === 0 ? " open" : ""}><summary><span class="release-meta"><strong>${index === 0 ? "LATEST · " : ""}${release.tag_name}</strong>${date}${release.prerelease ? " · PRE-RELEASE" : ""}</span><span class="release-title">${safeTitle}</span></summary><div class="release-content">${releaseBody(release.body)}<a class="release-link" href="${release.html_url}" target="_blank" rel="noreferrer">View on GitHub ↗</a></div></details>`;
   }).join("");
 }
 
