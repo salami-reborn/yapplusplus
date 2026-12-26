@@ -1,6 +1,6 @@
 const OWNER = "salami-reborn";
 const REPO = "yapplusplus";
-const RELEASES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=8`;
+const RELEASES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=100`;
 const platformSpecs = [
   { key: "windows", label: "WINDOWS", asset: "YapPlusPlus-windows-x64.exe", detail: "Windows · 64-bit" },
   { key: "mac-arm", label: "MACOS · APPLE SILICON", asset: "YapPlusPlus-macos-arm64.zip", detail: "macOS · Apple Silicon" },
@@ -63,9 +63,14 @@ function renderReleases(releases) {
 
 async function loadReleases() {
   try {
-    const response = await fetch(RELEASES_URL, { headers: { Accept: "application/vnd.github+json" } });
-    if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
-    const releases = await response.json();
+    const releases = [];
+    for (let page = 1; ; page += 1) {
+      const response = await fetch(`${RELEASES_URL}&page=${page}`, { headers: { Accept: "application/vnd.github+json" } });
+      if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+      const batch = await response.json();
+      releases.push(...batch);
+      if (batch.length < 100) break;
+    }
     const published = releases.filter((release) => !release.draft);
     const latest = published.find((release) => !release.prerelease) || published[0];
     if (!latest) throw new Error("No published release found");
