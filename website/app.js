@@ -27,7 +27,7 @@ function releaseBody(markdown) {
       output.push(`<li>${safeInlineMarkdown(line.slice(2))}</li>`);
     } else {
       if (listOpen) { output.push("</ul>"); listOpen = false; }
-      if (line && !/^#{1,6} /.test(line) && !/^\*\*Full Changelog:\*\*/i.test(line)) {
+      if (line && !/^#{1,6} /.test(line) && !/^\*\*Full Changelog\*\*:/i.test(line)) {
         output.push(`<p>${safeInlineMarkdown(line.replace(/^\*\*(.+)\*\*$/, "$1"))}</p>`);
       }
     }
