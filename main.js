@@ -569,7 +569,7 @@ async function update() { // contribution by @duckycore12
         const tree = await gettree(repoowner, reponame, branch, headers);
         if (!tree || tree.length === 0) return { success: true, count: 0 };
 
-        const safepaths = /^(app\.js|main\.js|preload\.js|html\/client\.html|assets\/.*|plugins\/.*|themes\/.*)$/;
+        const safepaths = /^(app\.js|main\.js|preload\.js|screen-picker-preload\.js|html\/client\.html|assets\/.*|plugins\/.*|themes\/.*)$/;
         const files = tree.filter(f => f.type === 'blob' && safepaths.test(f.path));
         const validpaths = new Set(files.map(f => f.path));
         const todo = files.filter(f => {
@@ -766,12 +766,13 @@ app.whenReady().then(async () => {
 
     const pendingPicks = new Map();
 
-    ipcMain.on('picked-screen', (event, picked) => {
+    ipcMain.on('picked-screen', (event, sourceIndex) => {
         const entry = pendingPicks.get(event.sender.id);
-        if (!entry) return;
+        if (!entry || !Number.isInteger(sourceIndex) || sourceIndex < 0 || sourceIndex >= entry.sources.length) return;
         pendingPicks.delete(event.sender.id);
         const { callback, request, win } = entry;
         if (!win.isDestroyed()) win.close();
+        const picked = entry.sources[sourceIndex];
         if (!picked) {
             callback({});
             return;
@@ -796,38 +797,39 @@ app.whenReady().then(async () => {
                     autoHideMenuBar: true,
                     alwaysOnTop: true,
                     webPreferences: {
-                        nodeIntegration: true,
-                        contextIsolation: false
+                        preload: resolve('screen-picker-preload.js'),
+                        contextIsolation: true,
+                        nodeIntegration: false,
+                        sandbox: true
                     }
                 });
 
                 const wcId = pickerwindow.webContents.id;
-                pendingPicks.set(wcId, { callback, request, win: pickerwindow });
+                pendingPicks.set(wcId, { callback, request, win: pickerwindow, sources });
 
-                let sourcesdata = sources.map(s => ({
-                    id: s.id,
+                const sourcesdata = sources.map(s => ({
                     name: s.name,
                     thumbnail: s.thumbnail.toDataURL()
                 }));
+                const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[char]);
 
                 const html = `
                 <html>
+                <head>
+                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline';">
+                </head>
                 <body style="background: #1e1f22; color: #dbdee1; font-family: sans-serif; padding: 20px;">
                     <h2 style="margin-top: 0;">Select a screen or window to share</h2>
                     <div style="display: flex; flex-wrap: wrap; gap: 15px;">
                         ${sourcesdata.map((s, i) => `
-                            <div onclick="pick(${i})" style="cursor: pointer; text-align: center; width: 220px; padding: 10px; border-radius: 8px; background: #2b2d31;">
-                                <img src="${s.thumbnail}" style="width: 100%; border-radius: 4px; border: 1px solid #111;" />
-                                <div style="margin-top: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${s.name}</div>
-                            </div>
+                            <button type="button" data-source-index="${i}" style="cursor: pointer; text-align: center; width: 220px; padding: 10px; border: 0; color: inherit; border-radius: 8px; background: #2b2d31;">
+                                <img src="${escapeHtml(s.thumbnail)}" style="width: 100%; border-radius: 4px; border: 1px solid #111;" />
+                                <div style="margin-top: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(s.name)}</div>
+                            </button>
                         `).join('')}
                     </div>
-                    <script>
-                        const { ipcRenderer } = require('electron');
-                        window.pick = (i) => {
-                            ipcRenderer.send('picked-screen', ${JSON.stringify(sourcesdata)}[i]);
-                        };
-                    </script>
                 </body>
                 </html>
             `;

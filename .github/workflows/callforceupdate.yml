@@ -25,7 +25,7 @@ jobs:
           node - <<'EOF'
           const { execSync } = require('child_process');
           const fs = require('fs');
-          const safe = /^(app\.js|main\.js|preload\.js|html\/client\.html|assets\/.*|plugins\/.*|themes\/.*)$/;
+          const safe = /^(app\.js|main\.js|preload\.js|screen-picker-preload\.js|html\/client\.html|assets\/.*|plugins\/.*|themes\/.*)$/;
           const manifest = {};
           const out = execSync('git ls-tree -r -z HEAD', { encoding: 'utf8' });
           for (const entry of out.split('\0')) {
