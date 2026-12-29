@@ -69,47 +69,125 @@ const customvoice = {
   },
   getAudioType(file) {
     const extension = (file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase();
-    const types = {
-      webm: ['audio/webm', 'weba'],
-      weba: ['audio/webm', 'weba'],
-      mp3: ['audio/mpeg', 'mp3'],
-      ogg: ['audio/ogg', 'ogg'],
-      wav: ['audio/wav', 'wav']
+    const knownTypes = {
+      mp3: 'audio/mpeg',
+      mp4: 'video/mp4',
+      m4a: 'audio/mp4',
+      m4v: 'video/mp4',
+      mov: 'video/quicktime',
+      webm: file.type.startsWith('video/') ? 'video/webm' : 'audio/webm',
+      weba: 'audio/webm',
+      ogg: 'audio/ogg',
+      oga: 'audio/ogg',
+      opus: 'audio/ogg',
+      wav: 'audio/wav',
+      aac: 'audio/aac',
+      flac: 'audio/flac',
+      wma: 'audio/x-ms-wma',
+      avi: 'video/x-msvideo',
+      mkv: 'video/x-matroska',
+      mpeg: 'video/mpeg',
+      mpg: 'video/mpeg',
+      '3gp': 'video/3gpp'
     };
-    const known = types[extension];
-    const type = file.type === 'audio/x-wav' ? 'audio/wav' : (file.type || (known && known[0]));
-    const match = Object.values(types).find(value => value[0] === type);
-    if (!type || !match) throw new Error('Choose a WebM, MP3, OGG, or WAV audio file.');
-    return { type, extension: type === 'audio/webm' ? 'weba' : match[1] };
+    const type = file.type || knownTypes[extension];
+    if (!type || (!type.startsWith('audio/') && !type.startsWith('video/'))) {
+      throw new Error('Choose an audio or video file containing sound.');
+    }
+    const safeExtension = /^[a-z0-9]{1,8}$/.test(extension || '') ? extension : 'media';
+    return { type, extension: safeExtension };
   },
-  async getAudioInfo(file) {
+  async decodeAudio(file) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error('Yo twindelous your browser fucking sucks ass okay, not throwin shade but can it not process audio files');
     const audio = new AudioContextClass();
     try {
-      const buffer = await audio.decodeAudioData(await file.arrayBuffer());
-      const samples = buffer.getChannelData(0);
-      const peaks = new Uint8Array(36);
-      for (let bin = 0; bin < peaks.length; bin++) {
-        const start = Math.floor(bin * samples.length / peaks.length);
-        const end = Math.max(start + 1, Math.floor((bin + 1) * samples.length / peaks.length));
-        const stride = Math.max(1, Math.floor((end - start) / 2000));
-        let sum = 0;
-        let count = 0;
-        for (let i = start; i < end; i += stride) {
-          sum += samples[i] * samples[i];
-          count++;
-        }
-        peaks[bin] = Math.min(255, Math.round(Math.sqrt(sum / count) * 255));
-      }
-      const waveform = btoa(String.fromCharCode(...peaks))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/g, '');
-      return { duration: Number(buffer.duration.toFixed(1)), waveform };
+      return await audio.decodeAudioData(await file.arrayBuffer());
     } finally {
       await audio.close();
     }
+  },
+  getAudioInfoFromBuffer(buffer) {
+    const samples = buffer.getChannelData(0);
+    const peaks = new Uint8Array(36);
+    for (let bin = 0; bin < peaks.length; bin++) {
+      const start = Math.floor(bin * samples.length / peaks.length);
+      const end = Math.max(start + 1, Math.floor((bin + 1) * samples.length / peaks.length));
+      const stride = Math.max(1, Math.floor((end - start) / 2000));
+      let sum = 0;
+      let count = 0;
+      for (let i = start; i < end; i += stride) {
+        sum += samples[i] * samples[i];
+        count++;
+      }
+      peaks[bin] = Math.min(255, Math.round(Math.sqrt(sum / count) * 255));
+    }
+    const waveform = btoa(String.fromCharCode(...peaks))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/g, '');
+    return { duration: Number(buffer.duration.toFixed(1)), waveform };
+  },
+  async getAudioInfo(file) {
+    const buffer = await this.decodeAudio(file);
+    return this.getAudioInfoFromBuffer(buffer);
+  },
+  encodeMonoWav(buffer) {
+    const sampleRate = 16000;
+    const sampleCount = Math.max(1, Math.floor(buffer.length * sampleRate / buffer.sampleRate));
+    const wav = new ArrayBuffer(44 + sampleCount * 2);
+    const view = new DataView(wav);
+    const write = (offset, text) => {
+      for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+    };
+    write(0, 'RIFF');
+    view.setUint32(4, wav.byteLength - 8, true);
+    write(8, 'WAVE');
+    write(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    write(36, 'data');
+    view.setUint32(40, sampleCount * 2, true);
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
+    const sourceStep = buffer.sampleRate / sampleRate;
+    for (let i = 0; i < sampleCount; i++) {
+      const start = Math.floor(i * sourceStep);
+      const end = Math.min(buffer.length, Math.max(start + 1, Math.floor((i + 1) * sourceStep)));
+      let total = 0;
+      let count = 0;
+      for (const channel of channels) {
+        for (let j = start; j < end; j++) {
+          total += channel[j];
+          count++;
+        }
+      }
+      const sample = Math.max(-1, Math.min(1, total / count));
+      view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+    }
+    const file = new Blob([wav], { type: 'audio/wav' });
+    new Uint8Array(wav).fill(0);
+    for (const channel of channels) channel.fill(0);
+    return file;
+  },
+  async prepareVoiceFile(file) {
+    const audioType = this.getAudioType(file);
+    if (audioType.type.startsWith('video/')) {
+      const buffer = await this.decodeAudio(file);
+      const audioInfo = this.getAudioInfoFromBuffer(buffer);
+      const audioFile = this.encodeMonoWav(buffer);
+      return { file: audioFile, type: 'audio/wav', extension: 'wav', audioInfo };
+    }
+    return {
+      file,
+      type: audioType.type,
+      extension: audioType.extension,
+      audioInfo: await this.getAudioInfo(file)
+    };
   },
   makePath(userId, extension) {
     const bytes = crypto.getRandomValues(new Uint8Array(20));
@@ -192,36 +270,43 @@ const customvoice = {
     if (this.busy) return;
     this.busy = true;
     if (this.btn) this.btn.disabled = true;
+    let uploadFile = null;
     try {
       const channelId = this.getChannelId();
       if (!channelId) throw new Error('jarvis, open up a channel');
       const session = this.getSession();
-      const audioType = this.getAudioType(file);
       const serverId = this.getServerId();
-      const audioInfo = await this.getAudioInfo(file);
-      const path = this.makePath(session.userId, audioType.extension);
+      const conversionStarted = window.performance.now();
+      const prepared = await this.prepareVoiceFile(file);
+      uploadFile = prepared.file;
+      const conversionMs = window.performance.now() - conversionStarted;
+      const path = this.makePath(session.userId, prepared.extension);
       const linkStarted = window.performance.now();
-      const signedUrl = await this.getUploadUrl(session, file, path, audioType.type, serverId);
-      const linkMs = window.performance.now() - linkStarted;
+      let linkMs = 0;
+      const signedUrlPromise = this.getUploadUrl(session, uploadFile, path, prepared.type, serverId).then(url => {
+        linkMs = window.performance.now() - linkStarted;
+        return url;
+      });
+      const signedUrl = await signedUrlPromise;
       const putStarted = window.performance.now();
       const upload = await fetch(signedUrl, {
         method: 'PUT',
         credentials: 'omit',
-        headers: { 'Content-Type': audioType.type },
-        body: file
+        headers: { 'Content-Type': prepared.type },
+        body: uploadFile
       });
       if (!upload.ok) throw new Error('http ' + upload.status);
       const putMs = window.performance.now() - putStarted;
-      await this.scanMedia(session, path, serverId, { shrinkMs: 0, linkMs, putMs });
+      await this.scanMedia(session, path, serverId, { shrinkMs: conversionMs, linkMs, putMs });
       const row = {
         id: crypto.randomUUID(),
         channel_id: channelId,
         author_id: session.userId,
         content: '',
-        voice_secs: audioInfo.duration,
-        voice_wave: audioInfo.waveform,
-        attachment_name: 'voice-message.' + audioType.extension,
-        attachment_size: file.size,
+        voice_secs: prepared.audioInfo.duration,
+        voice_wave: prepared.audioInfo.waveform,
+        attachment_name: 'voice-message.' + prepared.extension,
+        attachment_size: uploadFile.size,
         attachment_path: path
       };
       await this.createMessage(session, row);
@@ -230,6 +315,7 @@ const customvoice = {
       console.error('[CustomVoice] AARRRGGHHHHHHH it failed', error);
       this.toast(error.message || 'Could NOT send that voice message.', true);
     } finally {
+      uploadFile = null;
       this.busy = false;
       if (this.btn) this.btn.disabled = false;
     }
@@ -238,7 +324,7 @@ const customvoice = {
     const self = this;
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.webm,.weba,.mp3,.ogg,.wav,audio/webm,audio/mpeg,audio/ogg,audio/wav';
+    input.accept = 'audio/*,video/*';
     input.style.display = 'none';
     input.addEventListener('change', function () {
       const file = input.files && input.files[0];
@@ -278,14 +364,14 @@ const customvoice = {
     const self = this;
     this.timer = setInterval(function () { self.ensurebtn(); }, 800);
     this.ensurebtn();
-    console.log('[CustomVoice] direct upload ready');
+    console.log(`[CustomVoice] we're ready twinnydydydydydy`);
   },
   stop() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     if (this.btn) { this.btn.remove(); this.btn = null; }
     if (this.input) { this.input.remove(); this.input = null; }
     this.busy = false;
-    console.log('[CustomVoice] stopped');
+    console.log('[CustomVoice] stopped waitt they dont love you like i lovee youuu waitt');
   },
 };
 
