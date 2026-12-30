@@ -14,6 +14,8 @@ push.ps1
 reference.js
 out/
 fuck/
+uploads/
+unreleasedplugins/
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json

@@ -221,6 +221,46 @@ function resolve(relpath) {
     return localpath;
 }
 
+function loadupdatestate() {
+    const empty = { files: [], deleted: [] };
+    if (!hotdir) return empty;
+    try {
+        const statepath = path.join(hotdir, '.update-state.json');
+        if (!fs.existsSync(statepath)) return empty;
+        const saved = JSON.parse(fs.readFileSync(statepath, 'utf-8'));
+        return {
+            files: Array.isArray(saved.files) ? saved.files.filter(p => typeof p === 'string') : [],
+            deleted: Array.isArray(saved.deleted) ? saved.deleted.filter(p => typeof p === 'string') : []
+        };
+    } catch (e) {
+        return empty;
+    }
+}
+
+function saveupdatestate(state) {
+    try {
+        fs.mkdirSync(hotdir, { recursive: true });
+        fs.writeFileSync(path.join(hotdir, '.update-state.json'), JSON.stringify(state, null, 2));
+    } catch (e) {}
+}
+
+function bundledsafefiles() {
+    const found = new Set();
+    ['app.js', 'main.js', 'preload.js', 'html/client.html'].forEach(rel => {
+        if (fs.existsSync(path.join(appdir, rel))) found.add(rel);
+    });
+    const walk = (dir, relbase) => {
+        if (!fs.existsSync(dir)) return;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const rel = relbase + '/' + entry.name;
+            if (entry.isDirectory()) walk(path.join(dir, entry.name), rel);
+            else found.add(rel);
+        }
+    };
+    ['assets', 'plugins', 'themes'].forEach(rel => walk(path.join(appdir, rel), rel));
+    return found;
+}
+
 function getplugindirs() {
     const dirs = [
         path.join(appdir, 'plugins'),
@@ -241,10 +281,11 @@ function getplugincode() {
     const dirs = getplugindirs();
     const files = new Map();
     let combinedcode = '';
+    const deleted = new Set(localmode ? [] : loadupdatestate().deleted);
     for (const dir of dirs) {
         if (!fs.existsSync(dir)) continue;
         fs.readdirSync(dir).forEach(file => {
-            if (file.endsWith('.js') && !files.has(file)) files.set(file, path.join(dir, file));
+            if (file.endsWith('.js') && !files.has(file) && !deleted.has('plugins/' + file)) files.set(file, path.join(dir, file));
         });
     }
     const names = [...files.keys()].sort((left, right) => {
@@ -261,10 +302,11 @@ function getplugincode() {
 function getthemecode() {
     const dirs = getthemedirs();
     const themes = {};
+    const deleted = new Set(localmode ? [] : loadupdatestate().deleted);
     for (const dir of dirs) {
         if (!fs.existsSync(dir)) continue;
         fs.readdirSync(dir).forEach(file => {
-            if (file.endsWith('.css') && !themes[file]) {
+            if (file.endsWith('.css') && !themes[file] && !deleted.has('themes/' + file)) {
                 try { themes[file] = fs.readFileSync(path.join(dir, file), 'utf-8'); } catch (e) {}
             }
         });
@@ -494,6 +536,7 @@ app.on('before-quit', () => {
 });
 ipcMain.handle('get-themes', () => getthemecode());
 ipcMain.handle('get-asset', (event, assetname) => {
+    if (!localmode && loadupdatestate().deleted.includes('assets/' + assetname)) return null;
     const candidates = [
         path.join(appdir, 'assets', assetname),
         hotdir ? path.join(hotdir, 'assets', assetname) : null
@@ -522,6 +565,19 @@ ipcMain.handle('save-custom-plugin', async (event, filename, code) => {
         const pluginshotdir = path.join(hotdir, 'plugins');
         if (!fs.existsSync(pluginshotdir)) fs.mkdirSync(pluginshotdir, { recursive: true });
         fs.writeFileSync(path.join(pluginshotdir, filename), code, 'utf-8');
+        const state = loadupdatestate();
+        const rel = 'plugins/' + filename;
+        state.deleted = state.deleted.filter(p => p !== rel);
+        if (!state.files.includes(rel)) {
+            try {
+                const manifesturl = 'https://raw.githubusercontent.com/salami-reborn/yapplusplus/main/manifest.json';
+                const manifestres = await fetch(manifesturl, { headers: { 'User-Agent': 'YapPlusPlus-App' } });
+                const manifest = manifestres.ok ? await manifestres.json() : null;
+                const inmanifest = manifest && typeof manifest === 'object' && !Array.isArray(manifest) && rel in manifest;
+                if (!inmanifest) state.files.push(rel);
+            } catch (e) {}
+        }
+        saveupdatestate(state);
         return { success: true };
     } catch (error) {
         return { success: false, error: error.message };
@@ -614,10 +670,32 @@ async function update() { // contribution by @duckycore12
                     fs.unlinkSync(fullpath);
                 }
             }
+            try {
+                if (dir !== hotdir && fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+            } catch (e) {}
         }
         cleandir(hotdir);
 
-        return { success: true, count: updatedcount };
+        const previous = loadupdatestate();
+        const bundled = bundledsafefiles();
+        const nowdeleted = new Set(previous.deleted);
+        previous.files.forEach(rel => {
+            if (validpaths.has(rel) || !safepaths.test(rel)) return;
+            if (bundled.has(rel)) nowdeleted.add(rel);
+        });
+        bundled.forEach(rel => {
+            if (!validpaths.has(rel) && safepaths.test(rel)) nowdeleted.add(rel);
+        });
+        const deletedcount = [...nowdeleted].filter(rel => bundled.has(rel)).length;
+        ['assets', 'plugins', 'themes'].forEach(relbase => {
+            const full = path.join(hotdir, relbase);
+            if (fs.existsSync(full) && fs.readdirSync(full).length === 0) {
+                try { fs.rmdirSync(full); } catch (e) {}
+            }
+        });
+        saveupdatestate({ files: [...validpaths], deleted: [...nowdeleted].sort() });
+
+        return { success: true, count: updatedcount, deleted: deletedcount };
     } catch (error) {
         return { success: false, error: error.message };
     }

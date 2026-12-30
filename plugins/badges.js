@@ -392,8 +392,6 @@
             object-fit: cover;
             user-select: none;
           }
-          .yp-staff-badge { box-shadow: 0 0 5px rgba(255, 0, 255, 0.99); }
-          .yp-helper-badge { box-shadow: 0 0 5px rgba(215, 18, 255, 0.93); }
         `;
             (document.head || document.documentElement).appendChild(css);
         },

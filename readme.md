@@ -1,11 +1,22 @@
 <p align="center">
-  <img src="assets/newbanner.gif" alt="yapplusplusbanner" width="400" />
+  <img src="branding/newbanner.gif" alt="yapplusplusbanner" width="400" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/salami-reborn/yapplusplus/releases">
+    <img src="https://img.shields.io/github/v/release/salami-reborn/yapplusplus?label=latest&color=a3cfff&style=flat-square" alt="Latest release" />
+  </a>
+  <img src="https://img.shields.io/badge/status-actively%20developed-a3cfff?style=flat-square" alt="Actively developed" />
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-a3cfff?style=flat-square" alt="Platforms: Windows | macOS | Linux" />
+  <a href="https://github.com/salami-reborn/yapplusplus/commits/main">
+    <img src="https://img.shields.io/github/last-commit/salami-reborn/yapplusplus?color=a3cfff&style=flat-square" alt="Last commit" />
+  </a>
 </p>
 
 <h1 align="center">😼 Yap++ 😼</h1>
 
 <p align="center">
-  The cutest client modification for <a href="https://www.yapin.gg">Yappin'</a>.
+  The cutest client modification for <a href="https://www.yapin.gg">Yapin'</a>.
 </p>
 <div align="center">
 
@@ -15,15 +26,13 @@
 </div>
 
 > [!WARNING]  
-> Yap++ is **NOT** affiliated with Yappin/Yapper. Yap++ is a community-made client-side modification for the Yappin app.
+> Yap++ is **NOT** affiliated with Yapin/Yapper. Yap++ is a community-made client-side modification for the Yapin app.
 
 <hr>
 
-Yap++ is an open-source client modification for ~~Yapper~~ Yappin'.
+Yap++ is an open-source client modification for ~~Yapper~~ Yapin'.
 
 You can contribute code to me via **DM'ing me directly via yapper** or discord. Keep in mind that I usually respond later on Discord. (Don't email me I never check my email)
-
-I'm also looking for ways to make a team with Antic; but antic hates me..
 
 > [!NOTE]  
 > Windows smartscreen will display: "Are you sure you want to run this app?", This is because yap++ is not signed with a 300 dollar certificate. I will plan on signing it with other certificate options to minimize this. If you are on windows 11 25H2 then you can toggle SMART-APP-CONTROL in settings to be able to run yap++ if SAC won't let you.
@@ -37,7 +46,7 @@ Please adhere to this project's `code of conduct`:
 
 * **No** API-calls to anywhere except image-hosting services and yapper's own supabase.
 * **No** Contributing raiding/spamming plugins.
-* **No** Contributing any plugins that directly break the TOS of yappin'
+* **No** Contributing any plugins that directly break the TOS of yapin'
 * **No** Contributing plugins that directly or indirectly have the slightest chance of harming the user's computer.
 
 If you break any of these rules while trying to contribute software to yap++, Then you will be permanently IP-banned from our servers
