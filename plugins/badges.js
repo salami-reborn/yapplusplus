@@ -35,7 +35,7 @@
     function fanumtaxxbadge(u, hover, src) {
         if (!u || !src) return;
         const id = u.toLowerCase(), B = window.__ftx = window.__ftx || {
-            m: {}, 
+            m: {},
             p() {
                 const a = typeof staffbadge < 'u' && staffbadge.msgAuthor;
                 if (!a) return;
@@ -43,23 +43,30 @@
                     const h = e.querySelector('.msg-head .msg-author')?.parentNode;
                     if (!h) return;
                     const mid = e.dataset.messageId;
-                    for (const [k, v] of Object.entries(B.m)) {
-                        const c = 'yp-ftx-' + k.slice(0, 8), x = h.querySelector(':scope>.' + c), me = a.get(mid) === k;
-                        if (me && !x) {
-                            const i = new Image();
-                            i.className = c;
-                            i.src = v.s;
-                            i.title = v.t;
-                            i.alt = 'Badge';
-                            i.draggable = !1;
-                            const o = h.querySelectorAll(':scope>.yp-staff-badge,:scope>.yp-helper-badge,:scope>.yp-extra-badge');
-                            h.insertBefore(i, (o.length ? o[o.length - 1] : h.querySelector('.msg-author')).nextSibling);
-                        } else if (!me && x) x.remove();
-                        else if (me && (x.src !== v.s || x.title !== v.t)) {
+                    const author = a.get(mid);
+                    const list = (author && B.m[author]) || [];
+                    const keep = new Set();
+                    list.forEach((v, idx) => {
+                        const c = 'yp-ftx-' + author.slice(0, 8) + '-' + idx;
+                        let x = h.querySelector(':scope>.' + c);
+                        if (!x) {
+                            x = new Image();
+                            x.className = c;
+                            x.src = v.s;
+                            x.title = v.t;
+                            x.alt = 'Badge';
+                            x.draggable = !1;
+                            const o = h.querySelectorAll(':scope>.yp-staff-badge,:scope>.yp-helper-badge,:scope>.yp-extra-badge,:scope>[class*="yp-ftx-"]');
+                            h.insertBefore(x, (o.length ? o[o.length - 1] : h.querySelector('.msg-author')).nextSibling);
+                        } else if (x.src !== v.s || x.title !== v.t) {
                             x.src = v.s;
                             x.title = v.t;
                         }
-                    }
+                        keep.add(x);
+                    });
+                    h.querySelectorAll(':scope>[class*="yp-ftx-"]').forEach(el => {
+                        if (!keep.has(el)) el.remove();
+                    });
                 });
                 document.querySelectorAll('.pv2, .profile-card').forEach(card => {
                     const av = card.querySelector('.pv-avatar img[src*="/avatars/"]')
@@ -69,7 +76,7 @@
                     const m2 = av.src.match(/\/avatars\/([0-9a-f-]+)\//i);
                     if (!m2) return;
                     const uid = m2[1].toLowerCase();
-                    const entry = B.m[uid];
+                    const entries = B.m[uid] || [];
                     const host = card.querySelector('.pv-chips') || card.querySelector('.badge-row')?.parentNode;
                     if (!host) return;
 
@@ -84,10 +91,10 @@
                             title: 'Yap++ helper. Legend.', alt: 'Helper',
                         });
                     }
-                    if (entry) wanted.push({
-                        key: 'ftx', cls: 'yp-ftx-' + uid.slice(0, 8), src: entry.s,
+                    entries.forEach((entry, idx) => wanted.push({
+                        key: 'ftx', cls: 'yp-ftx-' + uid.slice(0, 8) + '-' + idx, src: entry.s,
                         title: entry.t || '', alt: 'Badge',
-                    });
+                    }));
 
                     let rows = Array.from(host.querySelectorAll(':scope > .badge-row'));
                     if (!rows.length) {
@@ -126,9 +133,11 @@
                 });
             }
         };
-        
-        B.m[id] = { s: src, t: hover || '' };
-        
+
+        const t = hover || '';
+        const list = B.m[id] = Array.isArray(B.m[id]) ? B.m[id] : (B.m[id] ? [B.m[id]] : []);
+        if (!list.some(x => x.s === src && x.t === t)) list.push({ s: src, t });
+
         if (!document.getElementById('yp-ftx-css')) {
             const s = document.createElement('style');
             s.id = 'yp-ftx-css';
@@ -141,9 +150,9 @@
         id: 'staffbadge',
         name: 'Staff Badge',
         description: 'A badge for yap++ contributors/staff/helpers/eventwinners.',
-        BADGED: ['c5ccf056-9c36-4367-9d27-69c92424c7fe,', '77ae11af', '1720334f','d0c83e94-dc55-4f81-a3d8-0ecec37a8307','013f3b18-9e68-4d2c-a899-5e596e753996', 'c5ccf056-9c36-4367-9d27-69c92424c7fe', 'c5ccf056', 'da302abc', 'baebe68c-8944-4738-aa41-40d67a018c62', 'c00c8a06-ec79-42ca-9b79-bfa3139a0d25', 'e96e12b4-2bac-4d4e-8914-cdb7404abf9d', '13aa6b8b-f756-4dcb-b791-f6086ad1806e', 'f1e42d68-12a0-43b0-956d-ed5b9f8fb9f2', '3d32bc29-8de7-4085-a8c9-22b3acf285f1', '2401d1d0-467c-40a8-888d-9f7526414690', 'e2647b1f-e7fc-4c68-a630-00cfa1439d49', '9c2208e6-f8b4-44db-ac91-89a012ffb0a8', '6d6d3554-f789-4f81-8aea-baed4af5dc89', '165de22a-53d6-43ed-8cb2-502f915f98e9', '4426cda0-4337-41a6-9fe9-ef95933b3b2c', '4426cda0-4337-41a6-9fe9-ef95933b3b2c', '398f5f6b-fb76-4975-b268-e2c67b7ac9ab', '47e02943-a5ed-437d-8edb-241c7d85f2c6', 'bf476a2f-eb97-4c44-bba2-5bad8e2186d4', '6dcac643-07bc-4908-972e-30e227554333', '78e1b7f6-7e15-42fb-9537-d9cf5dc48933', 'b029e8e2-f9de-4690-bef3-1ceb4265cb13'],
+        BADGED: ['77ae11af', '1720334f','d0c83e94-dc55-4f81-a3d8-0ecec37a8307','013f3b18-9e68-4d2c-a899-5e596e753996', 'da302abc', 'baebe68c-8944-4738-aa41-40d67a018c62', 'c00c8a06-ec79-42ca-9b79-bfa3139a0d25', 'e96e12b4-2bac-4d4e-8914-cdb7404abf9d', '13aa6b8b-f756-4dcb-b791-f6086ad1806e', 'f1e42d68-12a0-43b0-956d-ed5b9f8fb9f2', '3d32bc29-8de7-4085-a8c9-22b3acf285f1', '2401d1d0-467c-40a8-888d-9f7526414690', 'e2647b1f-e7fc-4c68-a630-00cfa1439d49', '9c2208e6-f8b4-44db-ac91-89a012ffb0a8', '6d6d3554-f789-4f81-8aea-baed4af5dc89', '165de22a-53d6-43ed-8cb2-502f915f98e9', '4426cda0-4337-41a6-9fe9-ef95933b3b2c', '4426cda0-4337-41a6-9fe9-ef95933b3b2c', '398f5f6b-fb76-4975-b268-e2c67b7ac9ab', '47e02943-a5ed-437d-8edb-241c7d85f2c6', 'bf476a2f-eb97-4c44-bba2-5bad8e2186d4', '6dcac643-07bc-4908-972e-30e227554333', '78e1b7f6-7e15-42fb-9537-d9cf5dc48933', 'b029e8e2-f9de-4690-bef3-1ceb4265cb13'],
         BADGE_SRC: A.staff || '',
-        HELPER_BADGED: ['c5ccf056-9c36-4367-9d27-69c92424c7fe','d0c83e94-dc55-4f81-a3d8-0ecec37a8307','013f3b18-9e68-4d2c-a899-5e596e753996', '1b2d9bda-4afc-466c-b661-3399b0ee7f7b', '3d32bc29-8de7-4085-a8c9-22b3acf285f1', '48eb0fcb-21ca-4171-899c-ca1ca29d9ee4', '2401d1d0-467c-40a8-888d-9f7526414690', 'e2647b1f-e7fc-4c68-a630-00cfa1439d49', 'da302abc-7fa0-4f7a-9f3f-536d6eadfc71', '6d6d3554-f789-4f81-8aea-baed4af5dc89', '13aa6b8b-f756-4dcb-b791-f6086ad1806e', '165de22a-53d6-43ed-8cb2-502f915f98e9', '4426cda0-4337-41a6-9fe9-ef95933b3b2c', '398f5f6b-fb76-4975-b268-e2c67b7ac9ab', '47e02943-a5ed-437d-8edb-241c7d85f2c6', 'bf476a2f-eb97-4c44-bba2-5bad8e2186d4', '6dcac643-07bc-4908-972e-30e227554333', 'f1e42d68-12a0-43b0-956d-ed5b9f8fb9f2', '78e1b7f6-7e15-42fb-9537-d9cf5dc48933', '9c2208e6-f8b4-44db-ac91-89a012ffb0a8', 'b029e8e2-f9de-4690-bef3-1ceb4265cb13'],
+        HELPER_BADGED: ['d0c83e94-dc55-4f81-a3d8-0ecec37a8307','013f3b18-9e68-4d2c-a899-5e596e753996', '1b2d9bda-4afc-466c-b661-3399b0ee7f7b', '3d32bc29-8de7-4085-a8c9-22b3acf285f1', '48eb0fcb-21ca-4171-899c-ca1ca29d9ee4', '2401d1d0-467c-40a8-888d-9f7526414690', 'e2647b1f-e7fc-4c68-a630-00cfa1439d49', 'da302abc-7fa0-4f7a-9f3f-536d6eadfc71', '6d6d3554-f789-4f81-8aea-baed4af5dc89', '13aa6b8b-f756-4dcb-b791-f6086ad1806e', '165de22a-53d6-43ed-8cb2-502f915f98e9', '4426cda0-4337-41a6-9fe9-ef95933b3b2c', '398f5f6b-fb76-4975-b268-e2c67b7ac9ab', '47e02943-a5ed-437d-8edb-241c7d85f2c6', 'bf476a2f-eb97-4c44-bba2-5bad8e2186d4', '6dcac643-07bc-4908-972e-30e227554333', 'f1e42d68-12a0-43b0-956d-ed5b9f8fb9f2', '78e1b7f6-7e15-42fb-9537-d9cf5dc48933', '9c2208e6-f8b4-44db-ac91-89a012ffb0a8', 'b029e8e2-f9de-4690-bef3-1ceb4265cb13'],
         HELPER_BADGE_SRC: A.helper || '',
         msgAuthor: new Map(),
         unresolvable: new Set(),
@@ -214,7 +223,7 @@
         start() {
             const self = this;
 
-            fanumtaxxbadge('3d32bc29-8de7-4085-a8c9-22b3acf285f1', `I use Neovim!`, A.vim || '');
+            fanumtaxxbadge('3d32bc29-8de7-4085-a8c9-22b3acf285f1', `nvim on top`, A.vim || '');
             fanumtaxxbadge('9c2208e6-f8b4-44db-ac91-89a012ffb0a8', `Potato Goddess`, A.potato || '');
             fanumtaxxbadge('f2c4c4c8-d455-4f75-864e-dcbfe04ec71d', `tuffestbadgever`, A.whitebox || '');
             fanumtaxxbadge('217ccb8c-3d7e-4720-a614-3788bf5dc3a9', `I feel so sigma!`, A.sigma || '');
@@ -232,6 +241,8 @@
             fanumtaxxbadge('f1e42d68-12a0-43b0-956d-ed5b9f8fb9f2', 'Ado1024imokenp', A.adobadge || '');
             fanumtaxxbadge('a9ff045a-77ce-406a-a6ad-83b82f6b56b3', 'Bestest CH', A.bestestch || '');
             fanumtaxxbadge('bc1c971a-db4f-4bfe-a0ab-570619f51e04', 'Number 1 sigma Yapify developer', A.yapifybadge || '');
+            fanumtaxxbadge('3d32bc29-8de7-4085-a8c9-22b3acf285f1', 'wut is a brain', A.nobrain || '');
+            fanumtaxxbadge('448b2ed4-d03e-4dee-857c-14e03d3f688c', 'Owner of Bracelet', A.braceletbadge || '');
 
             if (!this.origFetch) this.origFetch = window.fetch;
             const origFetch = this.origFetch;
