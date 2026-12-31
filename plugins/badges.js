@@ -231,6 +231,7 @@
             fanumtaxxbadge('6b45c552-5bd0-4899-854b-02f4f484b7d6', 'Gay femboy', A.astolfodoodle || '');
             fanumtaxxbadge('f1e42d68-12a0-43b0-956d-ed5b9f8fb9f2', 'Ado1024imokenp', A.adobadge || '');
             fanumtaxxbadge('a9ff045a-77ce-406a-a6ad-83b82f6b56b3', 'Bestest CH', A.bestestch || '');
+            fanumtaxxbadge('bc1c971a-db4f-4bfe-a0ab-570619f51e04', 'Number 1 sigma Yapify developer', A.yapifybadge || '');
 
             if (!this.origFetch) this.origFetch = window.fetch;
             const origFetch = this.origFetch;
