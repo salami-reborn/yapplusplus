@@ -35,6 +35,7 @@
  "plugins/copyattachmenttext.js": "594e745cd36eb1e46beab35e17db7cb39c398f42",
  "plugins/custombackground.js": "6ad1ce88ca7219c1bbf7535124ec6219ca3db919",
  "plugins/customfont.js": "751df95215ca63a598426aa4bc611c3742e4e543",
+ "plugins/customrpc.js": "a519ef8c4ee7d84d75988f96d341a773d9e4c587",
  "plugins/customtheme.js": "b6f8a68cb2518a3c96caba3f650ab390fa878c28",
  "plugins/developervariables.js": "2ee9aa38f2fd83693e97ec66fc74c3874a628eff",
  "plugins/doubleclickreply.js": "470b29ca9910a93eedc79c7f4c314dfb3cdc3f8a",
