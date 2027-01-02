@@ -13,7 +13,7 @@ const customRPC = {
     liveSocket: null,
     apiKey: null,
     authToken: null,
-    heartbeatUrl: 'https://api.yapper.website/rest/v1/rpc/heartbeat',
+    heartbeatUrl: 'https://yapper.website',
     detectedStatus: null,
     activityType: 'playing',
     activityName: 'yap++',
@@ -243,6 +243,31 @@ const customRPC = {
             this.origWsSend = null;
         }
     },
+    // Local React fiber state update added by LordWarpix
+    updateLocalActivity(act) {
+        try {
+            const v = new Set();
+            const w = f => {
+                if (!f || v.has(f)) return;
+                v.add(f);
+                for (let h = f.memoizedState; h; h = h.next) {
+                    const s = h.queue?.lastRenderedState ?? h.memoizedState;
+                    if (s && typeof s === 'object' && 'myActivity' in s && 'userId' in s) {
+                        s.myActivity = act;
+                        s.activity = { ...s.activity };
+                        act ? (s.activity[s.userId] = act) : delete s.activity[s.userId];
+                        h.queue?.dispatch?.({ ...s });
+                        return;
+                    }
+                }
+                w(f.child);
+                w(f.sibling);
+            };
+            const r = document.querySelector('#root') || document.body.firstElementChild;
+            const k = Object.keys(r || {}).find(x => x.startsWith('__react'));
+            if (k) w(r[k]?.current || r[k]);
+        } catch {}
+    },
     sendPresenceWs(clearActivity = false) {
         const ws = this.liveSocket || this.captureExistingSocket();
         if (!ws || ws.readyState !== 1) return false;
@@ -280,6 +305,9 @@ const customRPC = {
         } catch {}
     },
     syncPresence(clearActivity = false) {
+        const st = this.getCurrentStatus();
+        const act = !clearActivity && st !== 'invisible' ? this.buildActivity() : null;
+        this.updateLocalActivity(act);
         if (!this.sendPresenceWs(clearActivity)) this.nudgePresence();
         this.sendHeartbeat(clearActivity);
     },
@@ -425,6 +453,7 @@ const customRPC = {
         this.syncPresence(false);
         this.intervalId = setInterval(() => this.syncPresence(false), 30000);
         window.SetCustomRPC = (name, type, details) => this.SetCustomRPC(name, type, details);
+        console.log('[CustomRPC] Armed');
     },
     stop() {
         if (this.observer) {
@@ -449,6 +478,7 @@ const customRPC = {
             this.styleEl = null;
         }
         delete window.SetCustomRPC;
+        console.log('[CustomRPC] Disarmed');
     }
 };
 window.PluginHost.register(customRPC);
