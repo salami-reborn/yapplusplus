@@ -42,11 +42,14 @@ const customRPC = {
     },
     buildActivity() {
         if (!this.activityName) return null;
+        const isListening = this.activityType === 'listening';
+        const formattedName = isListening && !/^listening\b/i.test(this.activityName)
+            ? `Listening to ${this.activityName}`
+            : this.activityName;
         const act = {
-            name: this.activityName,
+            name: formattedName,
             since: this.since
         };
-        if (this.activityType && this.activityType !== 'playing') act.type = this.activityType;
         if (this.activityDetails) act.details = this.activityDetails;
         return act;
     },
