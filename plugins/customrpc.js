@@ -13,7 +13,7 @@ const customRPC = {
     liveSocket: null,
     apiKey: null,
     authToken: null,
-    heartbeatUrl: 'https://yapper.website',
+    heartbeatUrl: 'https://api.yapper.website/rest/v1/rpc/heartbeat',
     detectedStatus: null,
     activityType: 'playing',
     activityName: 'yap++',
